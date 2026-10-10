@@ -1,0 +1,26 @@
+{
+    "name": "theloom/mod-dinkynews",
+    "description": "Development tooling for the DinkyNews Joomla module. The module itself has no runtime dependencies.",
+    "license": "GPL-3.0-or-later",
+    "authors": [
+        {
+            "name": "Stefan Schulz",
+            "email": "schulz@the-loom.de",
+            "homepage": "https://www.the-loom.de"
+        }
+    ],
+    "require-dev": {
+        "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+        "squizlabs/php_codesniffer": "^3.10"
+    },
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        },
+        "sort-packages": true
+    },
+    "scripts": {
+        "lint": "phpcs",
+        "set-version": "@php set-version.php"
+    }
+}

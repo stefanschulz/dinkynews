@@ -1,0 +1,57 @@
+/*
+ * DinkyNews - structural base styles only.
+ *
+ * Deliberately low specificity (single classes, no !important, no colours, no fonts),
+ * so a template can restyle everything with plain selectors - or switch this file off
+ * in the module's "Advanced" tab and own the layout completely.
+ */
+
+.dinkynews__items {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	gap: var(--dinkynews-gap, 1.5rem);
+}
+
+.dinkynews__media {
+	display: block;
+}
+
+.dinkynews__media img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+}
+
+.dinkynews__title {
+	margin: 0;
+}
+
+.dinkynews__intro,
+.dinkynews__readmore {
+	margin: .5rem 0 0;
+}
+
+.dinkynews__more {
+	margin: 1rem 0 0;
+	text-align: end;
+}
+
+/* list: image above the text, one article per row */
+.dinkynews--list .dinkynews__media {
+	margin-bottom: .65rem;
+}
+
+/* cards: as many equal columns as fit */
+.dinkynews--cards .dinkynews__items {
+	grid-template-columns: repeat(auto-fill, minmax(var(--dinkynews-card-min, 14rem), 1fr));
+}
+
+.dinkynews--cards .dinkynews__media img {
+	width: 100%;
+}
+
+.dinkynews--cards .dinkynews__body {
+	padding-top: .65rem;
+}

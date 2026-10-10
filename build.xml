@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Phing build file for DinkyNews.
+
+    Thin wrapper around the plain PHP scripts (build-package.php, set-version.php)
+    and the composer scripts, so a release can be cut with one command.
+
+        phing                  = phing package  (.releases/mod_dinkynews-VERSION.zip
+                                  + .sha256/.sha384/.sha512 + .releases/update.xml)
+        phing dist             version guard + lint + package
+        phing (dash l)         list all targets
+
+    .releases/ accumulates across versions - every shipped archive is a
+    permanent record, so nothing in it is ever deleted by the build.
+
+    Needs Phing 3: add phing/phing to require-dev (then vendor/bin/phing), or a
+    global phing.phar. Override php.bin / composer.bin in build.properties if
+    they are not on PATH.
+-->
+<project name="dinkynews" default="package" basedir=".">
+
+    <property file="build.properties" override="true"/>
+    <property name="php.bin"       value="php"       override="false"/>
+    <property name="composer.bin"  value="composer"  override="false"/>
+
+    <target name="version" description="Print the current version (VERSION file)">
+        <exec executable="${php.bin}" passthru="true" checkreturn="true">
+            <arg value="set-version.php"/>
+        </exec>
+    </target>
+
+    <target name="version-check" description="Fail if the manifest drifted from VERSION">
+        <exec executable="${php.bin}" passthru="true" checkreturn="true">
+            <arg value="set-version.php"/>
+            <arg value="--check"/>
+        </exec>
+    </target>
+
+    <target name="lint" description="Coding standards (composer lint -> phpcs)">
+        <exec executable="${composer.bin}" passthru="true" checkreturn="true">
+            <arg value="lint"/>
+        </exec>
+    </target>
+
+    <target name="package" depends="version-check"
+            description="Build .releases/mod_dinkynews-&lt;version&gt;.zip + hashes + update.xml">
+        <exec executable="${php.bin}" passthru="true" checkreturn="true">
+            <arg value="build-package.php"/>
+        </exec>
+    </target>
+
+    <target name="dist" depends="version-check,lint,package"
+            description="Full release build: version guard, lint, package"/>
+
+</project>

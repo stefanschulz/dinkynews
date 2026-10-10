@@ -703,3 +703,11 @@
 /README.txt
 /robots.txt.dist
 /web.config.txt
+
+# --- mod_dinkynews dev tooling ---
+/.idea/
+/vendor/
+/.releases/
+
+# The Joomla root list above ignores /LICENSE.txt; the module ships its own.
+!/LICENSE.txt

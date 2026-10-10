@@ -1,0 +1,144 @@
+# DinkyNews – Technical Architecture
+
+Primary technical reference for developers and AI agents working on this codebase.
+
+**Version**: 0.1.0
+**Last Updated**: October 2026
+
+---
+
+## What this is
+
+A Joomla **site module** (`mod_dinkynews`) that lists the newest `com_content`
+articles of one or more categories as a list or as cards: lead image, title,
+optional teaser, optional read-more link, and a link to the full listing.
+
+It replaces *Latest News Enhanced* on the empulsiv site, where two module instances
+used roughly 20 of that module's 223 parameters and the template spent about 85 CSS
+lines undoing its generated styles. The background is in [WORKPLAN.md](WORKPLAN.md).
+
+The module has no database tables, no JavaScript, no AJAX, no library and no system
+plugin. Its only write is the thumbnail cache under `media/cache/mod_dinkynews/`.
+
+---
+
+## File Structure
+
+```
+mod_dinkynews.xml                 manifest + all parameters
+services/provider.php             DI: dispatcher factory + helper factory
+src/Dispatcher/Dispatcher.php     layout data: items + resolved link/heading values
+src/Helper/DinkyNewsHelper.php    article query, subcategory expansion, item shaping
+src/Helper/ThumbnailHelper.php    lead-image lookup + scaled thumbnail
+src/Helper/TextHelper.php         HTML -> plain teaser (no Joomla classes)
+tmpl/default.php                  "list" layout  (sets $variant, includes _items)
+tmpl/cards.php                    "cards" layout (sets $variant, includes _items)
+tmpl/_items.php                   shared markup of both layouts
+media/css/dinkynews.css           structural base styles, optional
+language/{en-GB,de-DE}/           mod_dinkynews.ini + .sys.ini
+
+VERSION  set-version.php          single source of truth for the version
+build-package.php  build.xml      release build -> .releases/
+.docker/                          local test stack, see .docker/README.md
+.doc/                             this file + WORKPLAN.md
+```
+
+Namespace: `TheLoom\Module\DinkyNews` (`<namespace path="src">`), classes under
+`…\Site\Dispatcher` and `…\Site\Helper`.
+
+---
+
+## Request flow
+
+1. `Dispatcher::getLayoutData()` asks the helper factory for `DinkyNewsHelper` and
+   calls `getArticles()`.
+2. `DinkyNewsHelper` boots `com_content`, creates the site `ArticlesModel` with
+   `ignore_request`, and sets: published, access (honouring `show_noauth`), language
+   filter, category ids, `a.publish_up DESC`, limit.
+3. Each row is reduced to a small `stdClass`: `id`, `title`, `link`, `featured`,
+   `image` (`src`, `alt`, `width`, `height` or `null`), `intro`.
+4. The dispatcher adds `moreUrl`, `moreText`, `readmoreText`, `headingTag`.
+5. The chosen layout sets `$variant` and includes `_items.php`.
+
+---
+
+## Decisions
+
+**Core model instead of own SQL.** Publishing window, access levels, language and
+category state all come from `ArticlesModel`, so the module follows core behaviour
+across Joomla versions.
+
+**Subcategories are expanded by the module.** `ArticlesModel` resolves
+`filter.subcategories` only when `filter.category_id` is a single numeric id. With a
+list of ids the flag is silently ignored. `withSubcategories()` therefore expands
+the configured categories through the nested set (`lft BETWEEN p.lft AND p.rgt`) and
+passes the full id list.
+
+**Article slug is built by the module.** `ArticlesModel` rows carry no `slug`; the
+route is built from `id:alias`.
+
+**Image source order:** intro image → full article image → first `<img>` in intro
+text + full text. On empulsiv no article uses the image fields; the first inline
+image is the normal case there.
+
+**Thumbnails.**
+- Scaled into a `image_width` × `image_height` box with `Image::SCALE_INSIDE`, never
+  cropped. Images already inside the box are linked in the original, because
+  `Image::resize()` would scale them up.
+- File name = `md5(source path | source mtime | box)`. A replaced source image or a
+  changed box size yields a new file without any invalidation logic, and instances
+  with the same box share files. Stale files are not removed yet.
+- WebP when GD supports it, otherwise JPEG.
+- Stored in `media/cache/mod_dinkynews/`, outside the extension's own media folder,
+  so an update or reinstall never wipes it.
+- Only files that resolve inside `JPATH_ROOT` are read. Remote URLs are linked
+  unchanged and never fetched; they get no `width`/`height`.
+
+**Teaser is plain text.** Tags are stripped, entities decoded, whitespace collapsed,
+`{shortcode …}` plugin tags removed (content plugins are not run for a teaser), cut
+at the last space within the limit and suffixed with `…`. The layout escapes it.
+
+**Two layouts, one markup.** `default` and `cards` differ only in the modifier class
+(`dinkynews--list` / `dinkynews--cards`). `_items.php` starts with an underscore, so
+Joomla's layout chooser hides it, and it is still overridable as
+`html/mod_dinkynews/_items.php`.
+
+**The image link is decorative.** It carries `tabindex="-1"`, `aria-hidden="true"`
+and an empty `alt`, because the title link directly after it has the same target.
+Screen readers and keyboard users get one link per article.
+
+**CSS is optional and low-specificity.** Single-class selectors, no colours, no
+fonts, no `!important`. A template can restyle it with plain selectors or switch it
+off per instance (`load_css`).
+
+**"More" link is a menu item.** Stored as an Itemid and routed, so it survives alias
+changes; the text is a separate parameter.
+
+---
+
+## Parameters
+
+| Name | Default | Purpose |
+|---|---|---|
+| `catid` | empty = all | categories (multiple) |
+| `include_subcategories` | 1 | add all descendants |
+| `count` | 4 | number of articles |
+| `heading_level` | 3 | `h2`–`h5` for titles |
+| `show_image` | 1 | lead image on/off |
+| `image_width`, `image_height` | 500 | thumbnail box |
+| `show_intro` | 0 | teaser on/off |
+| `intro_length` | 300 | teaser length, 0 = whole intro |
+| `readmore_text` | empty | per-article link text; empty = no link |
+| `more_link`, `more_text` | none | menu item + text below the list |
+| `layout` | `default` | `default` (list) or `cards` |
+| `load_css` | 1 | load `dinkynews.css` |
+
+Ordering is fixed to newest first.
+
+---
+
+## Verified on
+
+Joomla 6.1 / PHP 8.4 (`.docker/` stack, WebP branch) and the empulsiv test instance
+(JPEG branch, real content). Joomla 5.x is declared in the update feed but has not
+been run yet.

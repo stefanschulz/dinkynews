@@ -1,0 +1,175 @@
+<?php
+
+/**
+ * @package     TheLoom.Module
+ * @subpackage  DinkyNews
+ *
+ * @copyright   Copyright (C) 2026 The Loom / Stefan Schulz. All rights reserved.
+ * @license     GNU General Public License version 3 or later; see LICENSE.txt
+ * @link        https://www.the-loom.de
+ */
+
+namespace TheLoom\Module\DinkyNews\Site\Helper;
+
+use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Image\Image;
+use Joomla\CMS\Uri\Uri;
+use Joomla\Filesystem\Folder;
+
+// phpcs:disable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
+// phpcs:enable PSR1.Files.SideEffects
+
+/**
+ * Finds an article's lead image and scales it into a bounding box (no cropping).
+ *
+ * Thumbnails are named after a hash of source path, source mtime and box size. A changed
+ * source image or a changed module size therefore yields a new file on its own, and
+ * module instances with the same box share their thumbnails.
+ */
+final class ThumbnailHelper
+{
+    /** Relative to JPATH_ROOT. Outside the extension's own media folder, so an update never wipes it. */
+    public const CACHE_FOLDER = 'media/cache/mod_dinkynews';
+
+    private const JPEG_QUALITY = 82;
+    private const WEBP_QUALITY = 80;
+
+    public function __construct(private readonly int $maxWidth, private readonly int $maxHeight)
+    {
+    }
+
+    /**
+     * @param  object  $article  Row from com_content's ArticlesModel (images, introtext, fulltext, title).
+     *
+     * @return array{src: string, alt: string, width: int, height: int}|null
+     */
+    public function forArticle(object $article): ?array
+    {
+        [$source, $alt] = $this->findSource($article);
+
+        if ($source === '') {
+            return null;
+        }
+
+        $image = $this->thumbnail($source);
+        $image['alt'] = $alt !== '' ? $alt : (string) $article->title;
+
+        return $image;
+    }
+
+    /**
+     * Intro image, then full-article image, then the first <img> in the text.
+     *
+     * @return array{0: string, 1: string}  Source URL and alt text, both possibly empty.
+     */
+    private function findSource(object $article): array
+    {
+        $images = json_decode((string) ($article->images ?? ''), true) ?: [];
+
+        foreach (['intro', 'fulltext'] as $kind) {
+            if (!empty($images['image_' . $kind])) {
+                return [(string) $images['image_' . $kind], (string) ($images['image_' . $kind . '_alt'] ?? '')];
+            }
+        }
+
+        $html = ($article->introtext ?? '') . ($article->fulltext ?? '');
+
+        if (!preg_match('/<img\b[^>]*>/i', $html, $tag)) {
+            return ['', ''];
+        }
+
+        $src = preg_match('/\bsrc\s*=\s*(["\'])(.*?)\1/i', $tag[0], $m) ? html_entity_decode($m[2], ENT_QUOTES, 'UTF-8') : '';
+        $alt = preg_match('/\balt\s*=\s*(["\'])(.*?)\1/i', $tag[0], $m) ? html_entity_decode($m[2], ENT_QUOTES, 'UTF-8') : '';
+
+        return [$src, $alt];
+    }
+
+    /**
+     * @return array{src: string, width: int, height: int}  width/height are 0 when unknown.
+     */
+    private function thumbnail(string $source): array
+    {
+        // Media-manager values carry a "#joomlaImage://..." fragment.
+        $url      = HTMLHelper::cleanImageURL($source)->url;
+        $original = ['src' => $url, 'width' => 0, 'height' => 0];
+        $path     = $this->localPath($url);
+
+        if ($path === null) {
+            // Remote or unresolvable: link it as it is, never fetch it.
+            return $original;
+        }
+
+        $relative        = ltrim(str_replace('\\', '/', substr($path, \strlen((string) realpath(JPATH_ROOT)))), '/');
+        $original['src'] = Uri::root(true) . '/' . implode('/', array_map('rawurlencode', explode('/', $relative)));
+        $size            = @getimagesize($path);
+
+        if (!$size) {
+            return $original;
+        }
+
+        [$original['width'], $original['height']] = $size;
+
+        if ($size[0] <= $this->maxWidth && $size[1] <= $this->maxHeight) {
+            // Small enough already; Image::resize() would scale it UP into the box.
+            return $original;
+        }
+
+        $webp = \defined('IMG_WEBP') && (imagetypes() & IMG_WEBP);
+        $name = md5($path . '|' . filemtime($path) . '|' . $this->maxWidth . 'x' . $this->maxHeight) . ($webp ? '.webp' : '.jpg');
+        $file = JPATH_ROOT . '/' . self::CACHE_FOLDER . '/' . $name;
+
+        if (!is_file($file)) {
+            try {
+                Folder::create(\dirname($file));
+
+                (new Image($path))
+                    ->resize($this->maxWidth, $this->maxHeight, true, Image::SCALE_INSIDE)
+                    ->toFile($file, $webp ? IMAGETYPE_WEBP : IMAGETYPE_JPEG, ['quality' => $webp ? self::WEBP_QUALITY : self::JPEG_QUALITY]);
+            } catch (\Throwable) {
+                return $original;
+            }
+        }
+
+        $thumbSize = @getimagesize($file);
+
+        if (!$thumbSize) {
+            return $original;
+        }
+
+        return [
+            'src'    => Uri::root(true) . '/' . self::CACHE_FOLDER . '/' . $name,
+            'width'  => $thumbSize[0],
+            'height' => $thumbSize[1],
+        ];
+    }
+
+    /**
+     * Absolute path of a site-local image, or null for remote URLs, missing files and
+     * anything that resolves outside the Joomla root.
+     */
+    private function localPath(string $url): ?string
+    {
+        $url = (string) preg_replace('/[?#].*$/', '', trim($url));
+
+        foreach ([Uri::root(), Uri::root(true) . '/'] as $prefix) {
+            if ($prefix !== '/' && str_starts_with($url, $prefix)) {
+                $url = substr($url, \strlen($prefix));
+                break;
+            }
+        }
+
+        if ($url === '' || preg_match('#^([a-z][a-z0-9+.-]*:|//)#i', $url)) {
+            return null;
+        }
+
+        $path = realpath(JPATH_ROOT . '/' . ltrim(rawurldecode($url), '/'));
+        $root = realpath(JPATH_ROOT);
+
+        if ($path === false || $root === false || !is_file($path) || !str_starts_with($path, $root . DIRECTORY_SEPARATOR)) {
+            return null;
+        }
+
+        return $path;
+    }
+}

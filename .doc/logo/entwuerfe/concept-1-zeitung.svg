@@ -1,0 +1,15 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style="stroke-linecap:round;stroke-linejoin:round">
+  <title>DinkyNews Logokonzept 1 – Zeitung</title>
+  <rect x="0" y="0" width="100" height="100" rx="3.15" fill="#1b232c"/>
+  <!-- hintere Seite: schaut rechts als Falz heraus -->
+  <rect x="62" y="37" width="17" height="37" rx="4" fill="#e0a13d"/>
+  <!-- vordere Seite, graphitfarbener Rand trennt sie vom Falz -->
+  <rect x="21" y="26" width="48" height="48" rx="4" fill="#e0a13d" stroke="#1b232c" stroke-width="3"/>
+  <!-- Titelbalken -->
+  <rect x="27" y="32" width="36" height="8" rx="2" fill="#1b232c"/>
+  <!-- Bild und drei Textzeilen daneben -->
+  <rect x="27" y="45" width="15" height="13" rx="2" fill="#1b232c"/>
+  <path d="M48 47H62M48 51.5H62M48 56H57" fill="none" stroke="#1b232c" stroke-width="3"/>
+  <!-- zwei Zeilen über die volle Breite -->
+  <path d="M28.5 63.5H61.5M28.5 68H52" fill="none" stroke="#1b232c" stroke-width="3"/>
+</svg>

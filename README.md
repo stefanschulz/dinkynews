@@ -1,5 +1,7 @@
 # DinkyNews
 
+<img src=".design/logo.svg" alt="DinkyNews logo" width="120">
+
 `mod_dinkynews` — a small, dependency-free Joomla **site module** that shows the
 newest articles of one or more categories as a **list** or as **cards**: lead image,
 title, optional teaser, optional read-more link and a link to the full listing.

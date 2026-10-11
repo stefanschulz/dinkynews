@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- DinkyNews logo. 1080 grid with a 5 % margin around the graphite field, like the
+     sibling extensions. One newspaper page: title bar, an image with two lines beside
+     it, one line across. See mark.svg for the reduced small-size version and
+     .doc/logo-konzept.md for the drafts. -->
+<svg width="100%" height="100%" viewBox="0 0 1080 1080" version="1.1" xmlns="http://www.w3.org/2000/svg" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;">
+    <title>DinkyNews</title>
+    <g transform="matrix(9.72,0,0,9.72,54,54)">
+        <rect x="0" y="0" width="100" height="100" rx="3.15" style="fill:#1b232c;"/>
+    </g>
+    <g transform="matrix(10.75,0,0,10.75,2.5,2.5)">
+        <rect x="26" y="24" width="48" height="52" rx="4" style="fill:#e0a13d;"/>
+        <rect x="32" y="30" width="36" height="9" rx="2" style="fill:#1b232c;"/>
+        <rect x="32" y="45" width="16" height="14" rx="2" style="fill:#1b232c;"/>
+        <path d="M55,48.5L66,48.5M55,55.5L62,55.5" style="fill:none;stroke:#1b232c;stroke-width:4px;"/>
+        <path d="M34,67.5L66,67.5" style="fill:none;stroke:#1b232c;stroke-width:4px;"/>
+    </g>
+</svg>

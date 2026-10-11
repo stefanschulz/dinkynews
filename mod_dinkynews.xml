@@ -9,6 +9,7 @@
     <authorUrl>https://www.the-loom.de</authorUrl>
     <version>0.1.0</version>
     <description>MOD_DINKYNEWS_XML_DESCRIPTION</description>
+    <icon>media/mod_dinkynews/images/logo.svg</icon>
 
     <namespace path="src">TheLoom\Module\DinkyNews</namespace>
 
@@ -22,6 +23,7 @@
 
     <media destination="mod_dinkynews" folder="media">
         <folder>css</folder>
+        <folder>images</folder>
     </media>
 
     <config>

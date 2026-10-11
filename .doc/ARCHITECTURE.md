@@ -35,6 +35,7 @@ tmpl/default.php                  "list" layout  (sets $variant, includes _items
 tmpl/cards.php                    "cards" layout (sets $variant, includes _items)
 tmpl/_items.php                   shared markup of both layouts
 media/css/dinkynews.css           structural base styles, optional
+media/images/logo.svg, mark.svg   brand assets, copied from .design/ (masters)
 language/{en-GB,de-DE}/           mod_dinkynews.ini + .sys.ini
 
 VERSION  set-version.php          single source of truth for the version

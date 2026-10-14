@@ -100,7 +100,7 @@ class DinkyNewsHelper implements DatabaseAwareInterface
     private function withSubcategories(array $categories): array
     {
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select('DISTINCT ' . $db->quoteName('c.id'))
             ->from($db->quoteName('#__categories', 'c'))
             ->join(

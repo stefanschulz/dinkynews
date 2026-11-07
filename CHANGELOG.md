@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-11-07
+
+- Add GitHub Actions CI checks and automated GitHub releases.
+
 ## [0.1.1] - 2026-10-14
 
 - Subcategory query uses `createQuery()` instead of the deprecated `getQuery(true)` (found while testing on Joomla 6.2.0, see `.doc/REPORT-joomla-6.2.0.md`).

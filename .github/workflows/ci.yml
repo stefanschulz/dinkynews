@@ -1,0 +1,108 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    name: Syntax and XML (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: PHP syntax
+        run: find src services tmpl -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: XML configuration files parse
+        run: |
+          php -r 'foreach (array_slice($argv, 1) as $file) { if (simplexml_load_file($file) === false) { exit(1); } echo "ok  $file\n"; }' \
+            mod_dinkynews.xml build.xml phpcs.xml.dist
+      - name: Version agrees with the manifest
+        run: php set-version.php --check
+
+  standard:
+    name: Coding standard (PSR-12)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: composer lint
+
+  package:
+    name: Build and check the extension ZIP
+    runs-on: ubuntu-latest
+    needs: [syntax, standard]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: zip
+          coverage: none
+          tools: composer
+      - name: Read package version
+        id: version
+        run: echo "version=$(tr -d '\r\n' < VERSION)" >> "$GITHUB_OUTPUT"
+      - name: Install Phing
+        run: |
+          composer global require --no-interaction phing/phing:^3.0
+          composer global config bin-dir --absolute --quiet >> "$GITHUB_PATH"
+      - run: phing dist
+      - name: Validate the archive
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          package=".releases/mod_dinkynews-${VERSION}.zip"
+          test -f "$package"
+          unzip -tq "$package"
+          contents="$(unzip -Z1 "$package")"
+          for required in mod_dinkynews.xml services/provider.php language/en-GB/mod_dinkynews.ini LICENSE.txt; do
+            grep -Fxq "$required" <<< "$contents" || {
+              echo "::error::Package is missing $required"
+              exit 1
+            }
+          done
+          if grep -Eq '(^|/)(tests|vendor)/|(^|/)composer\.(json|lock)$' <<< "$contents"; then
+            echo "::error::Development files were included in the package"
+            exit 1
+          fi
+          php -r '
+            $manifest = simplexml_load_file("mod_dinkynews.xml");
+            $updates = simplexml_load_file(".releases/update.xml");
+            $entry = $updates->update ?? null;
+            if (!$manifest || !$entry
+                || (string) $entry->element !== "mod_dinkynews"
+                || (string) $entry->type !== "module"
+                || (string) $entry->version !== (string) $manifest->version
+                || !hash_equals((string) $entry->sha256, hash_file("sha256", $argv[1]))) {
+                fwrite(STDERR, "Generated update.xml does not match the manifest and ZIP.\n");
+                exit(1);
+            }
+          ' "$package"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mod-dinkynews-package
+          include-hidden-files: true
+          path: |
+            .releases/mod_dinkynews-${{ steps.version.outputs.version }}.zip
+            .releases/update.xml
+          if-no-files-found: error

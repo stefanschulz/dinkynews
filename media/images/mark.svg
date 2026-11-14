@@ -2,7 +2,8 @@
   <title>DinkyNews</title>
   <!-- Reduced from logo.svg for small sizes (favicon, JED listing thumbnail, toolbar):
        only the page silhouette with its openings survives at 16px, so there is no
-       field and every opening is at least 8 of 100 units. currentColor so it recolours
-       with its context. -->
-  <path fill="currentColor" d="M23 8H77A9 9 0 0 1 86 17V83A9 9 0 0 1 77 92H23A9 9 0 0 1 14 83V17A9 9 0 0 1 23 8ZM28 18H72A4 4 0 0 1 76 22V27A4 4 0 0 1 72 31H28A4 4 0 0 1 24 27V22A4 4 0 0 1 28 18ZM28 41H44A4 4 0 0 1 48 45V59A4 4 0 0 1 44 63H28A4 4 0 0 1 24 59V45A4 4 0 0 1 28 41ZM60 41H72A4 4 0 0 1 72 49H60A4 4 0 0 1 60 41ZM60 55H66A4 4 0 0 1 66 63H60A4 4 0 0 1 60 55ZM28 72H72A4 4 0 0 1 72 80H28A4 4 0 0 1 28 72Z"/>
+       field and every opening is at least 8 of 100 units. Plain cubic paths (no arcs,
+       no rx) so editors keep the rounded corners. currentColor so it recolours with
+       its context. -->
+  <path fill="currentColor" d="M23,8L77,8C81.971,8 86,12.029 86,17L86,83C86,87.971 81.971,92 77,92L23,92C18.029,92 14,87.971 14,83L14,17C14,12.029 18.029,8 23,8Z M28,18L72,18C74.209,18 76,19.791 76,22L76,27C76,29.209 74.209,31 72,31L28,31C25.791,31 24,29.209 24,27L24,22C24,19.791 25.791,18 28,18Z M28,41L44,41C46.209,41 48,42.791 48,45L48,59C48,61.209 46.209,63 44,63L28,63C25.791,63 24,61.209 24,59L24,45C24,42.791 25.791,41 28,41Z M60,41L72,41C74.209,41 76,42.791 76,45L76,45C76,47.209 74.209,49 72,49L60,49C57.791,49 56,47.209 56,45L56,45C56,42.791 57.791,41 60,41Z M60,55L66,55C68.209,55 70,56.791 70,59L70,59C70,61.209 68.209,63 66,63L60,63C57.791,63 56,61.209 56,59L56,59C56,56.791 57.791,55 60,55Z M28,72L72,72C74.209,72 76,73.791 76,76L76,76C76,78.209 74.209,80 72,80L28,80C25.791,80 24,78.209 24,76L24,76C24,73.791 25.791,72 28,72Z"/>
 </svg>

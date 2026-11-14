@@ -1,18 +1,20 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!-- DinkyNews logo. 1080 grid with a 5 % margin around the graphite field, like the
      sibling extensions. One newspaper page: title bar, an image with two lines beside
-     it, one line across. See mark.svg for the reduced small-size version and
-     .doc/logo-konzept.md for the drafts. -->
-<svg width="100%" height="100%" viewBox="0 0 1080 1080" version="1.1" xmlns="http://www.w3.org/2000/svg" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;">
+     it, one line across. Every shape is a plain path (no rx, no strokes), so editors
+     such as Affinity keep the rounded corners and line ends. See mark.svg for the
+     reduced small-size version and .doc/logo-konzept.md for the drafts. -->
+<svg width="100%" height="100%" viewBox="0 0 1080 1080" version="1.1" xmlns="http://www.w3.org/2000/svg" style="fill-rule:evenodd;clip-rule:evenodd;">
     <title>DinkyNews</title>
     <g transform="matrix(9.72,0,0,9.72,54,54)">
-        <rect x="0" y="0" width="100" height="100" rx="3.15" style="fill:#1b232c;"/>
+        <path d="M3.15,0L96.85,0C98.59,0 100,1.41 100,3.15L100,96.85C100,98.59 98.59,100 96.85,100L3.15,100C1.41,100 0,98.59 0,96.85L0,3.15C0,1.41 1.41,0 3.15,0Z" style="fill:#1b232c;"/>
     </g>
     <g transform="matrix(10.75,0,0,10.75,2.5,2.5)">
-        <rect x="26" y="24" width="48" height="52" rx="4" style="fill:#e0a13d;"/>
-        <rect x="32" y="30" width="36" height="9" rx="2" style="fill:#1b232c;"/>
-        <rect x="32" y="45" width="16" height="14" rx="2" style="fill:#1b232c;"/>
-        <path d="M55,48.5L66,48.5M55,55.5L62,55.5" style="fill:none;stroke:#1b232c;stroke-width:4px;"/>
-        <path d="M34,67.5L66,67.5" style="fill:none;stroke:#1b232c;stroke-width:4px;"/>
+        <path d="M30,24L70,24C72.209,24 74,25.791 74,28L74,72C74,74.209 72.209,76 70,76L30,76C27.791,76 26,74.209 26,72L26,28C26,25.791 27.791,24 30,24Z" style="fill:#e0a13d;"/>
+        <path d="M34,30L66,30C67.105,30 68,30.895 68,32L68,37C68,38.105 67.105,39 66,39L34,39C32.895,39 32,38.105 32,37L32,32C32,30.895 32.895,30 34,30Z" style="fill:#1b232c;"/>
+        <path d="M34,45L46,45C47.105,45 48,45.895 48,47L48,57C48,58.105 47.105,59 46,59L34,59C32.895,59 32,58.105 32,57L32,47C32,45.895 32.895,45 34,45Z" style="fill:#1b232c;"/>
+        <path d="M55,46.5L66,46.5C67.105,46.5 68,47.395 68,48.5L68,48.5C68,49.605 67.105,50.5 66,50.5L55,50.5C53.895,50.5 53,49.605 53,48.5L53,48.5C53,47.395 53.895,46.5 55,46.5Z" style="fill:#1b232c;"/>
+        <path d="M55,53.5L62,53.5C63.105,53.5 64,54.395 64,55.5L64,55.5C64,56.605 63.105,57.5 62,57.5L55,57.5C53.895,57.5 53,56.605 53,55.5L53,55.5C53,54.395 53.895,53.5 55,53.5Z" style="fill:#1b232c;"/>
+        <path d="M34,65.5L66,65.5C67.105,65.5 68,66.395 68,67.5L68,67.5C68,68.605 67.105,69.5 66,69.5L34,69.5C32.895,69.5 32,68.605 32,67.5L32,67.5C32,66.395 32.895,65.5 34,65.5Z" style="fill:#1b232c;"/>
     </g>
 </svg>

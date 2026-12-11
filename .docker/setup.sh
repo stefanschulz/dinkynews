@@ -9,14 +9,26 @@ export MSYS_NO_PATHCONV=1
 COMPOSE="docker compose -f docker-compose.yml"
 J() { $COMPOSE exec -T joomla sh -c "$1"; }
 
+echo "==> shared proxy network"
+docker network inspect dev-proxy >/dev/null 2>&1 || docker network create dev-proxy
+
 echo "==> docker compose up -d"
 $COMPOSE up -d
 
-echo "==> waiting for Joomla core files in the html volume"
-for _ in $(seq 1 60); do
-  if J '[ -f /var/www/html/libraries/src/Version.php ]' 2>/dev/null; then break; fi
+# Wait for Apache, not for a Joomla file: the image's entrypoint copies Joomla into the
+# html volume first and starts Apache last, so Version.php can exist while the copy is
+# still running - the installer then aborts with "run Joomla! from our git repository".
+echo "==> waiting for Apache in the joomla container (max 180 s)"
+ready=0
+for _ in $(seq 1 90); do
+  if J 'curl -s -o /dev/null http://localhost/' 2>/dev/null; then ready=1; break; fi
   sleep 2
 done
+if [ "$ready" -ne 1 ]; then
+  echo "Apache did not answer within 180 s. Last log lines:" >&2
+  $COMPOSE logs --tail=40 joomla >&2
+  exit 1
+fi
 
 if J '[ -s /var/www/html/configuration.php ]' 2>/dev/null; then
   echo "==> Joomla already installed"
@@ -75,7 +87,8 @@ echo "==> loading fixtures (categories, articles, two module instances)"
 $COMPOSE exec -T db sh -c 'mariadb -ujoomla -pjoomlapw joomla' < fixtures.sql
 
 echo "==> clearing cache"
-J 'cd /var/www/html && php cli/joomla.php cache:clean --all >/dev/null 2>&1 || true'
+# No argument: any argument counts as "expired" and only clears expired entries.
+J 'cd /var/www/html && php cli/joomla.php cache:clean'
 
 cat <<'EOF'
 

@@ -10,11 +10,40 @@ shared Traefik proxy.
 
 Throwaway credentials for a local container only.
 
+**Current state (2026-12-11): torn down.** No containers or volumes exist; rebuild with
+`./setup.sh` as described under "Wieder einrichten".
+
+## Wieder einrichten
+
+The stack holds nothing that `setup.sh` and `fixtures.sql` do not recreate (checked
+before the teardown on 2026-12-11: articles, categories, module instances and their
+parameters, users, images). Rebuilding from zero:
+
+```bash
+.docker/setup.sh        # ~20 s with cached images; first run pulls joomla + mariadb
+```
+
+It creates the `dev-proxy` network if missing, installs Joomla, registers the module
+from the working tree, generates the test images and loads the fixtures. Check
+<http://dinkynews.localhost/> against the fixture matrix below.
+
+Tear it down again with:
+
+```bash
+.docker/teardown.sh     # down -v --remove-orphans: containers, stack network, both volumes
+```
+
+The volumes are gone for good after that; the shared `dev-proxy` network and the
+images stay.
+
 ## Requirements
 
 - Docker Desktop with drive `P:` shared.
-- The shared proxy running: `docker compose -f P:\sites\_proxy\docker-compose.yml up -d`
-  (creates/serves the external `dev-proxy` network; `docker network create dev-proxy` once).
+- The shared Traefik proxy running for the `*.localhost` routing:
+  `docker compose -f P:\sites\_proxy\docker-compose.yml up -d`. `setup.sh` creates the
+  external `dev-proxy` network itself if it does not exist yet.
+- Git Bash on Windows. `setup.sh` sets `MSYS_NO_PATHCONV=1` for its own Docker calls;
+  do not export it globally, `phing` fails with it.
 - No host ports are published by this stack — Traefik handles routing, so it never
   clashes with the other stacks on this machine.
 
@@ -25,6 +54,7 @@ cd .docker
 
 ./setup.sh      # bring up + install Joomla + register module + seed fixtures (idempotent)
 ./reset.sh      # down -v, then setup.sh from scratch
+./teardown.sh   # down -v --remove-orphans, nothing is rebuilt
 
 docker compose -f docker-compose.yml stop     # pause (data kept in named volumes)
 docker compose -f docker-compose.yml start    # resume
@@ -52,7 +82,8 @@ it via `extension:discover` — no file copy.
     php /var/www/html/cli/joomla.php extension:discover
   ```
 - **Language `.ini` edits**: clear cache —
-  `docker compose -f docker-compose.yml exec joomla php /var/www/html/cli/joomla.php cache:clean --all`.
+  `docker compose -f docker-compose.yml exec joomla php /var/www/html/cli/joomla.php cache:clean`
+  (no argument: any argument only clears expired entries).
 
 To test the release zip instead of the symlinked source, build it (`phing`) and
 install `.releases/mod_dinkynews-<version>.zip` through the admin UI of any other

@@ -711,3 +711,6 @@
 
 # The Joomla root list above ignores /LICENSE.txt; the module ships its own.
 !/LICENSE.txt
+
+# Affinity lock files
+*~lock~

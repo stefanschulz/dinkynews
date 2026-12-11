@@ -65,8 +65,12 @@ php set-version.php --check  # fails if the manifest drifted
 ## Development
 
 ```bash
-cd .docker && ./setup.sh     # http://dinkynews.localhost/
+.docker/setup.sh             # http://dinkynews.localhost/, builds the stack from zero
+.docker/teardown.sh          # removes it again, volumes included
 ```
+
+The stack is currently torn down; `setup.sh` recreates it completely. Linting needs
+`composer install` once (`composer lint` runs phpcs).
 
 The working tree is symlinked into the container, so edits are live. Details and
 the fixture matrix are in [.docker/README.md](.docker/README.md).

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-27
+
+On multilingual sites, the link to all articles now leads to the right page even if its menu item belongs to another language. Until now, visitors could end up on an error page.
+
 ### Fixed
 
 - On multilingual sites, the link to all articles works if its menu item belongs to another language, instead of ending in an error 404.

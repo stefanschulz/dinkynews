@@ -96,7 +96,9 @@ image is the normal case there.
   unchanged and never fetched; they get no `width`/`height`.
 
 **Teaser is plain text.** Tags are stripped, entities decoded, whitespace collapsed,
-`{shortcode …}` plugin tags removed (content plugins are not run for a teaser), cut
+`<script>`/`<style>` blocks and `{shortcode …}` plugin tags removed (content plugins are
+not run for a teaser). Known media pairs (`TextHelper::MEDIA_SHORTCODES`, e.g.
+`{youtube}id{/youtube}`) go with their content; other pairs keep their text. The result is cut
 at the last space within the limit, freed from trailing punctuation and suffixed with
 `…`. The layout escapes it, substituting broken characters instead of dropping the text.
 

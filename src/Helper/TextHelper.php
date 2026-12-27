@@ -16,6 +16,9 @@ namespace TheLoom\Module\DinkyNews\Site\Helper;
  */
 final class TextHelper
 {
+    /** Paired shortcodes whose content is an id or a path, never readable text. */
+    private const MEDIA_SHORTCODES = 'youtube|youtu|vimeo|dailymotion|soundcloud|video|audio|mp3|mp4|gallery|slider';
+
     /**
      * Turns article HTML into a plain-text teaser, cut at a word boundary.
      *
@@ -26,9 +29,14 @@ final class TextHelper
      */
     public static function excerpt(string $html, int $length): string
     {
+        // strip_tags() drops only the tags and would keep the code in between.
+        $text = preg_replace('#<(script|style)\b[^>]*>.*?</\1\s*>#is', ' ', $html) ?? $html;
+
         // Content plugin shortcodes ({gallery ...}, {loadposition ...}) are never run for
-        // a teaser, so they would show up literally.
-        $text = preg_replace('/\{\/?[a-z][^{}]*\}/i', ' ', $html) ?? $html;
+        // a teaser, so they would show up literally. Media pairs go with their content,
+        // any other pair keeps the text between its tags.
+        $text = preg_replace('#\{(' . self::MEDIA_SHORTCODES . ')(?=[\s}])[^{}]*\}[^{}]*\{/\1\s*\}#i', ' ', $text) ?? $text;
+        $text = preg_replace('/\{\/?[a-z][^{}]*\}/i', ' ', $text) ?? $text;
 
         // Keep words apart that were only separated by a block tag.
         $text = preg_replace('/<(br|\/p|\/div|\/li|\/h[1-6])\b[^>]*>/i', ' ', $text) ?? $text;

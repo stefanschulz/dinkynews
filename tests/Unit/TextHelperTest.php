@@ -30,6 +30,12 @@ final class TextHelperTest extends TestCase
             'inline tags do not split'      => ['<p><strong>Wort</strong>teil</p>', 'Wortteil'],
             'paragraphs are kept apart'     => ['<p>eins</p><p>zwei</p>', 'eins zwei'],
             'single shortcode is removed'   => ['<p>Text {gallery folder="x"} Ende</p>', 'Text Ende'],
+            'youtube pair goes with its id' => ['<p>Text {youtube}dQw4w9{/youtube} Ende</p>', 'Text Ende'],
+            'gallery pair goes with path'   => ['<p>Text {gallery}reisen/2026{/gallery} Ende</p>', 'Text Ende'],
+            'pair with attributes'          => ['<p>Text {gallery cards="4"}reisen{/gallery} Ende</p>', 'Text Ende'],
+            'readable pair keeps its text'  => ['<p>{tip}Hinweis{/tip}</p>', 'Hinweis'],
+            'only whole names are matched'  => ['<p>{videotipp}Lesbar{/videotipp}</p>', 'Lesbar'],
+            'style and script bodies go'    => ['<style>.x{color:red}</style><script>var a=1;</script><p>Inhalt</p>', 'Inhalt'],
         ];
     }
 

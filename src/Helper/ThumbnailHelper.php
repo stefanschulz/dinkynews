@@ -23,7 +23,7 @@ use Joomla\Filesystem\Folder;
 /**
  * Finds an article's lead image and scales it into a bounding box (no cropping).
  *
- * Thumbnails are named after a hash of source path, source mtime and box size. A changed
+ * Thumbnails are named after a hash of version, source path, source mtime and box size. A changed
  * source image or a changed module size therefore yields a new file on its own, and
  * module instances with the same box share their thumbnails.
  */
@@ -31,6 +31,15 @@ final class ThumbnailHelper
 {
     /** Relative to JPATH_ROOT. Outside the extension's own media folder, so an update never wipes it. */
     public const CACHE_FOLDER = 'media/cache/mod_dinkynews';
+
+    /** Part of the file name. Raise it when thumbnails change, so existing ones are made anew. */
+    private const THUMBNAIL_VERSION = 2;
+
+    /** EXIF orientation => counter-clockwise rotation that turns the image upright. */
+    private const ROTATIONS = [3 => 180, 4 => 180, 5 => -90, 6 => -90, 7 => 90, 8 => 90];
+
+    /** EXIF orientations that are mirrored left to right once rotated. */
+    private const MIRRORED = [2, 4, 5, 7];
 
     private const JPEG_QUALITY = 82;
     private const WEBP_QUALITY = 80;
@@ -108,15 +117,20 @@ final class ThumbnailHelper
             return $original;
         }
 
-        [$original['width'], $original['height']] = $size;
+        // Browsers show the original turned upright, so its width and height swap as well.
+        $orientation = $this->orientation($path, $size[2]);
+        $sideways    = $orientation >= 5 && $orientation <= 8;
 
-        if ($size[0] <= $this->maxWidth && $size[1] <= $this->maxHeight) {
+        [$original['width'], $original['height']] = $sideways ? [$size[1], $size[0]] : $size;
+
+        if ($original['width'] <= $this->maxWidth && $original['height'] <= $this->maxHeight) {
             // Small enough already; Image::resize() would scale it UP into the box.
             return $original;
         }
 
         $webp = \defined('IMG_WEBP') && (imagetypes() & IMG_WEBP);
-        $name = md5($path . '|' . filemtime($path) . '|' . $this->maxWidth . 'x' . $this->maxHeight) . ($webp ? '.webp' : '.jpg');
+        $name = md5(self::THUMBNAIL_VERSION . '|' . $path . '|' . filemtime($path) . '|' . $this->maxWidth . 'x' . $this->maxHeight)
+            . ($webp ? '.webp' : '.jpg');
         $file = JPATH_ROOT . '/' . self::CACHE_FOLDER . '/' . $name;
 
         if (!is_file($file)) {
@@ -127,8 +141,14 @@ final class ThumbnailHelper
             try {
                 Folder::create(\dirname($file));
 
-                (new Image($path))
-                    ->resize($this->maxWidth, $this->maxHeight, true, Image::SCALE_INSIDE)
+                $image = (new Image($path))->resize(
+                    $sideways ? $this->maxHeight : $this->maxWidth,
+                    $sideways ? $this->maxWidth : $this->maxHeight,
+                    true,
+                    Image::SCALE_INSIDE
+                );
+
+                $this->upright($image, $orientation)
                     ->toFile($file, $webp ? IMAGETYPE_WEBP : IMAGETYPE_JPEG, ['quality' => $webp ? self::WEBP_QUALITY : self::JPEG_QUALITY]);
             } catch (\Throwable) {
                 return $original;
@@ -146,6 +166,32 @@ final class ThumbnailHelper
             'width'  => $thumbSize[0],
             'height' => $thumbSize[1],
         ];
+    }
+
+    /**
+     * EXIF orientation of a JPEG (1 to 8); 1 = upright, also without the exif extension.
+     */
+    private function orientation(string $path, int $type): int
+    {
+        if ($type !== IMAGETYPE_JPEG || !\function_exists('exif_read_data')) {
+            return 1;
+        }
+
+        $exif = @exif_read_data($path, 'IFD0');
+
+        return (int) ($exif['Orientation'] ?? 1);
+    }
+
+    /**
+     * GD ignores the EXIF orientation and does not write it to the thumbnail.
+     */
+    private function upright(Image $image, int $orientation): Image
+    {
+        if (isset(self::ROTATIONS[$orientation])) {
+            $image = $image->rotate(self::ROTATIONS[$orientation]);
+        }
+
+        return \in_array($orientation, self::MIRRORED, true) ? $image->flip(IMG_FLIP_HORIZONTAL) : $image;
     }
 
     /**

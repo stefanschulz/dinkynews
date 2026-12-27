@@ -88,9 +88,12 @@ image is the normal case there.
 - Scaled into a `image_width` × `image_height` box with `Image::SCALE_INSIDE`, never
   cropped. Images already inside the box are linked in the original, because
   `Image::resize()` would scale them up.
-- File name = `md5(source path | source mtime | box)`. A replaced source image or a
+- File name = `md5(version | source path | source mtime | box)`. `THUMBNAIL_VERSION` goes up
+  when the thumbnails themselves change. A replaced source image or a
   changed box size yields a new file without any invalidation logic, and instances
   with the same box share files. Stale files are not removed yet.
+- The EXIF orientation of JPEGs is applied (rotation and mirroring), because GD ignores it and
+  drops it on saving. Originals linked directly get the width and height browsers show.
 - Before loading, the memory GD needs is estimated from the pixel count (`hasMemoryFor()`).
   If `memory_limit` does not allow it, the original is linked. Running out of memory cannot
   be caught in PHP.

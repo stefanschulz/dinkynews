@@ -46,6 +46,10 @@ services:
       - ../tmpl:/repo/tmpl:ro
       - ../language:/repo/language:ro
       - ../media:/repo/media:ro
+      # for .docker/test.sh - run the unit suite on the container's PHP
+      - ../tests:/repo/tests:ro
+      - ../vendor:/repo/vendor:ro
+      - ../phpunit.xml.dist:/repo/phpunit.xml.dist:ro
     networks: [internal, dev-proxy]
     labels:
       - "traefik.enable=true"

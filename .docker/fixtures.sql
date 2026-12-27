@@ -85,3 +85,47 @@ VALUES
  0, '*');
 
 INSERT IGNORE INTO jos_modules_menu (moduleid, menuid) VALUES (201, 0), (202, 0);
+
+-- Edge cases, kept apart from the table above: own category (104), own articles
+-- (from 11 on) and own module instance (203).
+SET @fresh = (SELECT COUNT(*) = 0 FROM jos_categories WHERE id = 104);
+SET @r     = (SELECT rgt FROM jos_categories WHERE id = 1);
+
+INSERT IGNORE INTO jos_categories
+(id, asset_id, parent_id, lft, rgt, level, path, extension, title, alias, note, description, published, access, params, metadesc, metakey, metadata, created_user_id, created_time, modified_user_id, modified_time, hits, language, version)
+VALUES
+(104, 0, 1, @r, @r + 1, 1, 'edge-cases', 'com_content', 'Edge Cases', 'edge-cases', '', '', 1, 1, '{}', '', '', '{}', 0, @now, 0, @now, 0, '*', 1);
+
+UPDATE jos_categories SET rgt = rgt + 2 WHERE id = 1 AND @fresh;
+
+INSERT IGNORE INTO jos_content
+(id, asset_id, title, alias, introtext, `fulltext`, state, catid, created, created_by, created_by_alias, modified, modified_by, publish_up, images, urls, attribs, version, ordering, metakey, metadesc, access, hits, metadata, featured, language, note)
+VALUES
+(11, 0, 'EC Multibyte Cut', 'ec-multibyte-cut',
+ '<p>Alles bestanden 🎓 und noch mehr Text dahinter</p>',
+ '', 1, 104, @now, 0, '', @now, 0, '2025-01-11 10:00:00',
+ '{}', '{}', '{}', 1, 11, '', '', 1, 0, '{}', 0, '*', ''),
+
+(12, 0, 'EC Media Shortcode', 'ec-media-shortcode',
+ '<p>Text {youtube}dQw4w9{/youtube} Ende</p>',
+ '', 1, 104, @now, 0, '', @now, 0, '2025-01-12 10:00:00',
+ '{}', '{}', '{}', 1, 12, '', '', 1, 0, '{}', 0, '*', ''),
+
+(13, 0, 'EC Style And Script', 'ec-style-and-script',
+ '<style>.x{color:red}</style><script>var a=1;</script><p>Inhalt</p>',
+ '', 1, 104, @now, 0, '', @now, 0, '2025-01-13 10:00:00',
+ '{}', '{}', '{}', 1, 13, '', '', 1, 0, '{}', 0, '*', ''),
+
+(14, 0, 'EC Block Elements', 'ec-block-elements',
+ '<table><tr><td>Eins</td><td>Zwei</td></tr></table><blockquote>Drei</blockquote>Vier<p>Fuenf</p>',
+ '', 1, 104, @now, 0, '', @now, 0, '2025-01-14 10:00:00',
+ '{}', '{}', '{}', 1, 14, '', '', 1, 0, '{}', 0, '*', '');
+
+INSERT IGNORE INTO jos_modules
+(id, asset_id, title, note, content, ordering, position, published, module, access, showtitle, params, client_id, language)
+VALUES
+(203, 0, 'Edge Cases', 'DinkyNews fixture: edge cases', '', 1, 'main-bottom', 1, 'mod_dinkynews', 1, 1,
+ '{"catid":[104],"include_subcategories":1,"count":50,"heading_level":3,"show_image":1,"image_width":500,"image_height":500,"show_intro":1,"intro_length":18,"readmore_text":"","more_link":"","more_text":"","layout":"_:default","load_css":1,"moduleclass_sfx":"","cache":0,"cache_time":900,"cachemode":"static","module_tag":"div","bootstrap_size":"0","header_tag":"h2","header_class":"","style":"0"}',
+ 0, '*');
+
+INSERT IGNORE INTO jos_modules_menu (moduleid, menuid) VALUES (203, 0);

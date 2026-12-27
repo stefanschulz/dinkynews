@@ -707,6 +707,8 @@
 # --- mod_dinkynews dev tooling ---
 /.idea/
 /vendor/
+/composer.lock
+/.phpunit.cache/
 /.releases/
 
 # The Joomla root list above ignores /LICENSE.txt; the module ships its own.

@@ -69,8 +69,9 @@ php set-version.php --check  # fails if the manifest drifted
 .docker/teardown.sh          # removes it again, volumes included
 ```
 
-The stack is currently torn down; `setup.sh` recreates it completely. Linting needs
-`composer install` once (`composer lint` runs phpcs).
+The stack is currently torn down; `setup.sh` recreates it completely. Linting
+and unit tests need `composer install` once (`composer lint` runs phpcs, `composer test`
+runs PHPUnit, `.docker/test.sh` runs it on the container's PHP).
 
 The working tree is symlinked into the container, so edits are live. Details and
 the fixture matrix are in [.docker/README.md](.docker/README.md).

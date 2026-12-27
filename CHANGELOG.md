@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-27
+
+Phone photos now appear upright, very large images no longer break the page, and teasers are free of stray code. The link to all articles also works with external URLs and menu aliases.
+
 - Images too large for the server's memory limit are linked as they are instead of breaking the whole page with an error 500.
 - Photos taken in portrait mode are upright in thumbnails, and small ones get the right width and height. Existing thumbnails are created anew.
 - An aborted write no longer leaves a broken thumbnail behind, and empty thumbnail files are replaced.

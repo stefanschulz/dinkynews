@@ -59,43 +59,63 @@ final class ThumbnailHelper
      */
     public function forArticle(object $article): ?array
     {
-        [$source, $alt] = $this->findSource($article);
+        foreach ($this->candidates($article) as [$source, $alt]) {
+            $image        = $this->thumbnail($source);
+            $image['alt'] = $alt !== '' ? $alt : (string) $article->title;
 
-        if ($source === '') {
-            return null;
+            return $image;
         }
 
-        $image = $this->thumbnail($source);
-        $image['alt'] = $alt !== '' ? $alt : (string) $article->title;
-
-        return $image;
+        return null;
     }
 
     /**
-     * Intro image, then full-article image, then the first <img> in the text.
+     * Intro image, then full-article image, then every <img> in the text.
      *
-     * @return array{0: string, 1: string}  Source URL and alt text, both possibly empty.
+     * @return \Generator<array{0: string, 1: string}>  Source URL and alt text; the alt may be empty.
      */
-    private function findSource(object $article): array
+    private function candidates(object $article): \Generator
     {
         $images = json_decode((string) ($article->images ?? ''), true) ?: [];
 
         foreach (['intro', 'fulltext'] as $kind) {
             if (!empty($images['image_' . $kind])) {
-                return [(string) $images['image_' . $kind], (string) ($images['image_' . $kind . '_alt'] ?? '')];
+                yield [(string) $images['image_' . $kind], (string) ($images['image_' . $kind . '_alt'] ?? '')];
             }
         }
 
-        $html = ($article->introtext ?? '') . ($article->fulltext ?? '');
+        yield from $this->imagesInText(($article->introtext ?? '') . ($article->fulltext ?? ''));
+    }
 
-        if (!preg_match('/<img\b[^>]*>/i', $html, $tag)) {
-            return ['', ''];
+    /**
+     * @return \Generator<array{0: string, 1: string}>
+     */
+    private function imagesInText(string $html): \Generator
+    {
+        if (stripos($html, '<img') === false) {
+            return;
         }
 
-        $src = preg_match('/\bsrc\s*=\s*(["\'])(.*?)\1/i', $tag[0], $m) ? html_entity_decode($m[2], ENT_QUOTES, 'UTF-8') : '';
-        $alt = preg_match('/\balt\s*=\s*(["\'])(.*?)\1/i', $tag[0], $m) ? html_entity_decode($m[2], ENT_QUOTES, 'UTF-8') : '';
+        // A real parser: attributes may be unquoted or contain ">", and images inside
+        // comments do not count.
+        $dom      = new \DOMDocument();
+        $previous = libxml_use_internal_errors(true);
+        $dom->loadHTML('<?xml encoding="UTF-8"><div>' . $html . '</div>');
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
 
-        return [$src, $alt];
+        foreach ($dom->getElementsByTagName('img') as $img) {
+            $src = trim($img->getAttribute('src'));
+
+            // Lazy loaders keep the real address in data-src, with src empty or a placeholder.
+            if ($src === '' || stripos($src, 'data:') === 0) {
+                $src = trim($img->getAttribute('data-src')) ?: $src;
+            }
+
+            if ($src !== '') {
+                yield [$src, $img->getAttribute('alt')];
+            }
+        }
     }
 
     /**

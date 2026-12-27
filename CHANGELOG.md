@@ -6,6 +6,7 @@
 - Photos taken in portrait mode are upright in thumbnails, and small ones get the right width and height. Existing thumbnails are created anew.
 - An aborted write no longer leaves a broken thumbnail behind, and empty thumbnail files are replaced.
 - Transparent images no longer get a black background on servers without WebP support.
+- The first image in the article text is now found reliably, whatever the notation of the tag, and images in comments are skipped.
 - A module whose selected categories were all deleted now stays empty instead of showing the articles of every category.
 - Teasers no longer vanish when the cut falls behind certain characters such as emojis, and no period is left before the ellipsis.
 - Teasers no longer contain script and style code or the ids and paths inside media shortcodes such as `{youtube}…{/youtube}`.

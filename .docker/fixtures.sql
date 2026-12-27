@@ -139,7 +139,51 @@ VALUES
 
 (19, 0, 'EC Transparent PNG', 'ec-transparent-png',
  '<p>Testbild</p>', '', 1, 104, @now, 0, '', @now, 0, '2025-01-19 10:00:00',
- '{"image_intro":"images/ec-transparent.png","image_intro_alt":""}', '{}', '{}', 1, 19, '', '', 1, 0, '{}', 0, '*', '');
+ '{"image_intro":"images/ec-transparent.png","image_intro_alt":""}', '{}', '{}', 1, 19, '', '', 1, 0, '{}', 0, '*', ''),
+
+(20, 0, 'EC Lazy And Src', 'ec-lazy-and-src',
+ '<img data-src="images/fx-tall.jpg" src="images/fx-small.png">', '', 1, 104, @now, 0, '', @now, 0, '2025-02-01 10:00:00',
+ '{}', '{}', '{}', 1, 20, '', '', 1, 0, '{}', 0, '*', ''),
+
+(21, 0, 'EC Src Unquoted', 'ec-src-unquoted',
+ '<img src=images/fx-small.png>', '', 1, 104, @now, 0, '', @now, 0, '2025-02-02 10:00:00',
+ '{}', '{}', '{}', 1, 21, '', '', 1, 0, '{}', 0, '*', ''),
+
+(22, 0, 'EC Greater Than In Alt', 'ec-greater-than-in-alt',
+ '<img alt="a > b" src="images/fx-small.png">', '', 1, 104, @now, 0, '', @now, 0, '2025-02-03 10:00:00',
+ '{}', '{}', '{}', 1, 22, '', '', 1, 0, '{}', 0, '*', ''),
+
+(23, 0, 'EC First Img Without Src', 'ec-first-img-without-src',
+ '<img alt="x"><img src="images/fx-small.png">', '', 1, 104, @now, 0, '', @now, 0, '2025-02-04 10:00:00',
+ '{}', '{}', '{}', 1, 23, '', '', 1, 0, '{}', 0, '*', ''),
+
+(24, 0, 'EC Img In Comment', 'ec-img-in-comment',
+ '<!-- <img src="images/fx-tall.jpg"> --><img src="images/fx-small.png">', '', 1, 104, @now, 0, '', @now, 0, '2025-02-05 10:00:00',
+ '{}', '{}', '{}', 1, 24, '', '', 1, 0, '{}', 0, '*', ''),
+
+(25, 0, 'EC Lazy With Data Uri', 'ec-lazy-with-data-uri',
+ '<img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="images/fx-tall.jpg">', '', 1, 104, @now, 0, '', @now, 0, '2025-02-06 10:00:00',
+ '{}', '{}', '{}', 1, 25, '', '', 1, 0, '{}', 0, '*', ''),
+
+(26, 0, 'EC Lazy With Empty Src', 'ec-lazy-with-empty-src',
+ '<img src="" data-src="images/fx-tall.jpg">', '', 1, 104, @now, 0, '', @now, 0, '2025-02-07 10:00:00',
+ '{}', '{}', '{}', 1, 26, '', '', 1, 0, '{}', 0, '*', ''),
+
+(27, 0, 'EC Own Host Https', 'ec-own-host-https',
+ '<img src="https://dinkynews.localhost/images/fx-tall.jpg">', '', 1, 104, @now, 0, '', @now, 0, '2025-02-08 10:00:00',
+ '{}', '{}', '{}', 1, 27, '', '', 1, 0, '{}', 0, '*', ''),
+
+(28, 0, 'EC Own Host No Scheme', 'ec-own-host-no-scheme',
+ '<img src="//dinkynews.localhost/images/fx-tall.jpg">', '', 1, 104, @now, 0, '', @now, 0, '2025-02-09 10:00:00',
+ '{}', '{}', '{}', 1, 28, '', '', 1, 0, '{}', 0, '*', ''),
+
+(29, 0, 'EC Missing File', 'ec-missing-file',
+ '<p>Kein weiteres Bild</p>', '', 1, 104, @now, 0, '', @now, 0, '2025-02-10 10:00:00',
+ '{"image_intro":"images/gibtsnicht.jpg","image_intro_alt":""}', '{}', '{}', 1, 29, '', '', 1, 0, '{}', 0, '*', ''),
+
+(30, 0, 'EC Missing File Then Next', 'ec-missing-file-then-next',
+ '<img src="images/auch-nicht.png"><img src="images/fx-small.png">', '', 1, 104, @now, 0, '', @now, 0, '2025-02-11 10:00:00',
+ '{"image_intro":"images/gibtsnicht.jpg","image_intro_alt":""}', '{}', '{}', 1, 30, '', '', 1, 0, '{}', 0, '*', '');
 
 INSERT IGNORE INTO jos_modules
 (id, asset_id, title, note, content, ordering, position, published, module, access, showtitle, params, client_id, language)

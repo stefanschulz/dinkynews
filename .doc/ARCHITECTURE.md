@@ -81,7 +81,8 @@ Only a selection that is empty from the start means all categories.
 route is built from `id:alias`.
 
 **Image source order:** intro image → full article image → first `<img>` in intro
-text + full text. On empulsiv no article uses the image fields; the first inline
+text + full text (`candidates()`). The text is read with `DOMDocument`. `src` wins;
+`data-src` counts only if `src` is empty or a `data:` placeholder. On empulsiv no article uses the image fields; the first inline
 image is the normal case there.
 
 **Thumbnails.**

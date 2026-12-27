@@ -130,6 +130,11 @@ Separate from the table above: category 104 "Edge Cases", articles from 11 on, m
 | 17 EC EXIF Rotated | 1600×1000 JPEG, EXIF orientation 6 | thumbnail 313×500, upright |
 | 18 EC EXIF Rotated Small | 400×250 JPEG, EXIF orientation 6 | original, 250×400 |
 | 19 EC Transparent PNG | 1000×1000 PNG with alpha channel | thumbnail 500×500, transparent |
+| 20–24 | `data-src` before `src`, unquoted `src`, `>` in `alt`, `<img>` without `src`, `<img>` in a comment | `fx-small.png`, 300×300 |
+| 25, 26 | `data-src` with a `data:` or empty `src` | thumbnail of `fx-tall.jpg`, 286×500 |
+| 27, 28 | own host as `https://…` and `//…` | the same thumbnail as 25 and 26 |
+| 29 EC Missing File | intro image does not exist | no media link |
+| 30 EC Missing File Then Next | intro image and first `<img>` do not exist | `fx-small.png`, 300×300 |
 
 `edge-images.php` generates the images for 15 to 19. In the upright ones the red marker is
 top right for orientation 6 (stored top left).

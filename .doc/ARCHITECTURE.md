@@ -168,6 +168,8 @@ Ordering is fixed to newest first.
 - Joomla 6.1.3 / PHP 8.4: `.docker/` stack with all fixtures, plus the package as a fresh
   install and as an update over 0.1.2 (state after 0.1.2, December 2026).
 - Joomla 5.1.4 / PHP 8.2: the package with all fixtures, frontend only (same state).
+- Joomla 5.4.12 / PHP 8.3: version 0.1.4 from the GitHub release with all fixtures, backend
+  form, multilingual site, live update from 0.1.2 (on 5.4.10) and fresh install.
 - Joomla 6.2.2 / PHP 8.4, multilingual with language filter (German, English): version 0.1.3
   plus the language fix of 0.1.4.
 - Joomla 6.2.2 / PHP 8.4: version 0.1.3 from the GitHub release with all fixtures, as a

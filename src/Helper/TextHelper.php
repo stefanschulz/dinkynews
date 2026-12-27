@@ -16,6 +16,10 @@ namespace TheLoom\Module\DinkyNews\Site\Helper;
  */
 final class TextHelper
 {
+    /** Elements that separate words even without whitespace between them. */
+    private const BLOCK_ELEMENTS = 'br|hr|p|div|li|ul|ol|dl|dt|dd|h[1-6]|table|tr|td|th|blockquote|pre|figure|figcaption'
+        . '|section|article|header|footer|aside';
+
     /** Paired shortcodes whose content is an id or a path, never readable text. */
     private const MEDIA_SHORTCODES = 'youtube|youtu|vimeo|dailymotion|soundcloud|video|audio|mp3|mp4|gallery|slider';
 
@@ -38,8 +42,8 @@ final class TextHelper
         $text = preg_replace('#\{(' . self::MEDIA_SHORTCODES . ')(?=[\s}])[^{}]*\}[^{}]*\{/\1\s*\}#i', ' ', $text) ?? $text;
         $text = preg_replace('/\{\/?[a-z][^{}]*\}/i', ' ', $text) ?? $text;
 
-        // Keep words apart that were only separated by a block tag.
-        $text = preg_replace('/<(br|\/p|\/div|\/li|\/h[1-6])\b[^>]*>/i', ' ', $text) ?? $text;
+        // Keep words apart that were only separated by a block tag, opening or closing.
+        $text = preg_replace('~</?(?:' . self::BLOCK_ELEMENTS . ')\b[^>]*>~i', ' ', $text) ?? $text;
         $text = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $text = trim(preg_replace('/[\s\x{00A0}]+/u', ' ', $text) ?? $text);
 

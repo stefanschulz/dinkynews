@@ -4,6 +4,7 @@
 
 - Teasers no longer vanish when the cut falls behind certain characters such as emojis, and no period is left before the ellipsis.
 - Teasers no longer contain script and style code or the ids and paths inside media shortcodes such as `{youtube}…{/youtube}`.
+- Words from table cells, quotes and other block elements no longer run together in teasers.
 
 ## [0.1.2] - 2026-11-07
 

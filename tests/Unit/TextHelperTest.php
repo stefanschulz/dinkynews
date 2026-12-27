@@ -36,6 +36,10 @@ final class TextHelperTest extends TestCase
             'readable pair keeps its text'  => ['<p>{tip}Hinweis{/tip}</p>', 'Hinweis'],
             'only whole names are matched'  => ['<p>{videotipp}Lesbar{/videotipp}</p>', 'Lesbar'],
             'style and script bodies go'    => ['<style>.x{color:red}</style><script>var a=1;</script><p>Inhalt</p>', 'Inhalt'],
+            'block elements split words'    => [
+                '<table><tr><td>Eins</td><td>Zwei</td></tr></table><blockquote>Drei</blockquote>Vier<p>Fuenf</p>',
+                'Eins Zwei Drei Vier Fuenf',
+            ],
         ];
     }
 

@@ -16,7 +16,6 @@
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\Application\CMSWebApplicationInterface;
-use Joomla\CMS\Language\Text;
 use Joomla\Registry\Registry;
 
 /**
@@ -64,7 +63,7 @@ $classSfx = $esc((string) $params->get('moduleclass_sfx', ''));
                     <?php endif; ?>
                     <?php if ($readmoreText !== '') : ?>
                         <p class="dinkynews__readmore">
-                            <a href="<?php echo $item->link; ?>" aria-label="<?php echo $esc(Text::sprintf('MOD_DINKYNEWS_READMORE_ARIA', $item->title)); ?>">
+                            <a href="<?php echo $item->link; ?>" aria-label="<?php echo $esc($readmoreText . ': ' . $item->title); ?>">
                                 <?php echo $esc($readmoreText); ?>
                             </a>
                         </p>

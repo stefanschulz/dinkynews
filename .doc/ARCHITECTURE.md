@@ -127,6 +127,9 @@ Joomla's layout chooser hides it, and it is still overridable as
 and an empty `alt`, because the title link directly after it has the same target.
 Screen readers and keyboard users get one link per article.
 
+**The read-more link is named after its visible text** plus the article title
+(`aria-label="<readmore_text>: <title>"`), as WCAG 2.5.3 asks for.
+
 **CSS is optional and low-specificity.** Single-class selectors, no colours, no
 fonts, no `!important`. A template can restyle it with plain selectors or switch it
 off per instance (`load_css`).

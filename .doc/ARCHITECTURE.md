@@ -168,5 +168,7 @@ Ordering is fixed to newest first.
 - Joomla 6.1.3 / PHP 8.4: `.docker/` stack with all fixtures, plus the package as a fresh
   install and as an update over 0.1.2 (state after 0.1.2, December 2026).
 - Joomla 5.1.4 / PHP 8.2: the package with all fixtures, frontend only (same state).
+- Joomla 6.2.2 / PHP 8.4: version 0.1.3 from the GitHub release with all fixtures, as a
+  backend update over 0.1.2 through the live update server and as a fresh install.
 - Joomla 6.2.0 / PHP 8.4: version 0.1.0, see [REPORT-joomla-6.2.0.md](REPORT-joomla-6.2.0.md).
 - Joomla 6.1 on the empulsiv test instance: version 0.1.0, server without WebP, real content.

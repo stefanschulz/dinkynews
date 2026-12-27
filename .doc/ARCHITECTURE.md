@@ -99,7 +99,8 @@ image is the normal case there.
 - Before loading, the memory GD needs is estimated from the pixel count (`hasMemoryFor()`).
   If `memory_limit` does not allow it, the original is linked. Running out of memory cannot
   be caught in PHP.
-- WebP when GD supports it, otherwise JPEG.
+- WebP when GD supports it, otherwise JPEG for JPEG sources and PNG for all others, which may
+  be transparent.
 - Stored in `media/cache/mod_dinkynews/`, outside the extension's own media folder,
   so an update or reinstall never wipes it.
 - Only files that resolve inside `JPATH_ROOT` are read. Remote URLs are linked

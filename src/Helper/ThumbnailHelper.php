@@ -41,8 +41,12 @@ final class ThumbnailHelper
     /** EXIF orientations that are mirrored left to right once rotated. */
     private const MIRRORED = [2, 4, 5, 7];
 
-    private const JPEG_QUALITY = 82;
-    private const WEBP_QUALITY = 80;
+    /** Output formats: file extension and quality, for PNG the compression level. */
+    private const FORMATS = [
+        IMAGETYPE_WEBP => ['.webp', 80],
+        IMAGETYPE_JPEG => ['.jpg', 82],
+        IMAGETYPE_PNG  => ['.png', 6],
+    ];
 
     public function __construct(private readonly int $maxWidth, private readonly int $maxHeight)
     {
@@ -129,8 +133,12 @@ final class ThumbnailHelper
         }
 
         $webp = \defined('IMG_WEBP') && (imagetypes() & IMG_WEBP);
+
+        // Without WebP only photos become JPEGs: everything else may be transparent, and JPEG
+        // would turn that black.
+        $type = $webp ? IMAGETYPE_WEBP : ($size[2] === IMAGETYPE_JPEG ? IMAGETYPE_JPEG : IMAGETYPE_PNG);
         $name = md5(self::THUMBNAIL_VERSION . '|' . $path . '|' . filemtime($path) . '|' . $this->maxWidth . 'x' . $this->maxHeight)
-            . ($webp ? '.webp' : '.jpg');
+            . self::FORMATS[$type][0];
         $file = JPATH_ROOT . '/' . self::CACHE_FOLDER . '/' . $name;
 
         // An empty file is left over from a failed write and counts as missing.
@@ -149,7 +157,7 @@ final class ThumbnailHelper
                     Image::SCALE_INSIDE
                 );
 
-                if (!$this->write($this->upright($image, $orientation), $file, $webp ? IMAGETYPE_WEBP : IMAGETYPE_JPEG)) {
+                if (!$this->write($this->upright($image, $orientation), $file, $type)) {
                     return $original;
                 }
             } catch (\Throwable) {
@@ -177,10 +185,9 @@ final class ThumbnailHelper
     private function write(Image $image, string $file, int $type): bool
     {
         $temporary = $file . '.' . bin2hex(random_bytes(6)) . '.tmp';
-        $quality   = $type === IMAGETYPE_WEBP ? self::WEBP_QUALITY : self::JPEG_QUALITY;
 
         try {
-            return @$image->toFile($temporary, $type, ['quality' => $quality])
+            return @$image->toFile($temporary, $type, ['quality' => self::FORMATS[$type][1]])
                 && filesize($temporary)
                 && @rename($temporary, $file);
         } finally {

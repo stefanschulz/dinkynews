@@ -53,7 +53,7 @@ final class ThumbnailHelper
     }
 
     /**
-     * @param  object  $article  Row from com_content's ArticlesModel (images, introtext, fulltext, title).
+     * @param  object  $article  Row from com_content's ArticlesModel (images, introtext, fulltext, params, title).
      *
      * @return array{src: string, alt: string, width: int, height: int}|null
      */
@@ -78,13 +78,17 @@ final class ThumbnailHelper
     {
         $images = json_decode((string) ($article->images ?? ''), true) ?: [];
 
-        foreach (['intro', 'fulltext'] as $kind) {
+        // With "show unauthorised links" on, articles are listed for visitors who may only see
+        // their intro. Nothing from the protected part may show up then.
+        $full = (bool) $article->params->get('access-view');
+
+        foreach ($full ? ['intro', 'fulltext'] : ['intro'] as $kind) {
             if (!empty($images['image_' . $kind])) {
                 yield [(string) $images['image_' . $kind], (string) ($images['image_' . $kind . '_alt'] ?? '')];
             }
         }
 
-        yield from $this->imagesInText(($article->introtext ?? '') . ($article->fulltext ?? ''));
+        yield from $this->imagesInText(($article->introtext ?? '') . ($full ? $article->fulltext ?? '' : ''));
     }
 
     /**

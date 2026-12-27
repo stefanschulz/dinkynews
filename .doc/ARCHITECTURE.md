@@ -73,7 +73,9 @@ across Joomla versions.
 `filter.subcategories` only when `filter.category_id` is a single numeric id. With a
 list of ids the flag is silently ignored. `withSubcategories()` therefore expands
 the configured categories through the nested set (`lft BETWEEN p.lft AND p.rgt`) and
-passes the full id list.
+passes the full id list. If nothing is left of a selection because its categories were
+deleted, the module shows nothing: `ArticlesModel` would treat the empty list as "all".
+Only a selection that is empty from the start means all categories.
 
 **Article slug is built by the module.** `ArticlesModel` rows carry no `slug`; the
 route is built from `id:alias`.

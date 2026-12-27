@@ -64,6 +64,12 @@ class DinkyNewsHelper implements DatabaseAwareInterface
                 $categories = $this->withSubcategories($categories);
             }
 
+            // Only deleted categories were selected. ArticlesModel takes an empty list as
+            // "no filter" and would return the articles of the whole site.
+            if (!$categories) {
+                return [];
+            }
+
             $model->setState('filter.category_id', $categories);
         }
 

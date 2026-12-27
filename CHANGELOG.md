@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- A module whose selected categories were all deleted now stays empty instead of showing the articles of every category.
 - Teasers no longer vanish when the cut falls behind certain characters such as emojis, and no period is left before the ellipsis.
 - Teasers no longer contain script and style code or the ids and paths inside media shortcodes such as `{youtube}…{/youtube}`.
 - Words from table cells, quotes and other block elements no longer run together in teasers.

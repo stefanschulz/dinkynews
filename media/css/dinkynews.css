@@ -11,6 +11,8 @@
 	margin: 0;
 	padding: 0;
 	display: grid;
+	/* the column may get narrower than its longest word, see .dinkynews__body */
+	grid-template-columns: minmax(0, 1fr);
 	gap: var(--dinkynews-gap, 1.5rem);
 }
 
@@ -22,6 +24,11 @@
 	display: block;
 	max-width: 100%;
 	height: auto;
+}
+
+.dinkynews__body {
+	min-width: 0;
+	overflow-wrap: break-word;
 }
 
 .dinkynews__title {
@@ -43,9 +50,9 @@
 	margin-bottom: .65rem;
 }
 
-/* cards: as many equal columns as fit */
+/* cards: as many equal columns as fit, never wider than the module itself */
 .dinkynews--cards .dinkynews__items {
-	grid-template-columns: repeat(auto-fill, minmax(var(--dinkynews-card-min, 14rem), 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(min(var(--dinkynews-card-min, 14rem), 100%), 1fr));
 }
 
 .dinkynews--cards .dinkynews__media img {

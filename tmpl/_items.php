@@ -38,7 +38,8 @@ if ($params->get('load_css', 1) && $app instanceof CMSWebApplicationInterface) {
 }
 
 $esc      = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-$classSfx = $esc((string) $params->get('moduleclass_sfx', ''));
+$classSfx = trim((string) $params->get('moduleclass_sfx', ''));
+$classSfx = $classSfx !== '' ? ' ' . $esc($classSfx) : '';
 ?>
 <div class="dinkynews dinkynews--<?php echo $variant; ?><?php echo $classSfx; ?>">
     <ul class="dinkynews__items">

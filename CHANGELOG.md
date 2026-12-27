@@ -12,6 +12,7 @@
 - If an image file is missing, the next image of the article is used, or none, instead of a broken one.
 - The link to all articles works with external URLs and menu aliases, and is left out if the menu item leads nowhere (deleted, unpublished, separator, heading).
 - "Read more" links are announced with the text that is visible, so voice control finds them.
+- A module class without a leading space no longer breaks the layout.
 - A module whose selected categories were all deleted now stays empty instead of showing the articles of every category.
 - Teasers no longer vanish when the cut falls behind certain characters such as emojis, and no period is left before the ellipsis.
 - Teasers no longer contain script and style code or the ids and paths inside media shortcodes such as `{youtube}…{/youtube}`.

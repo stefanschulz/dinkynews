@@ -51,7 +51,7 @@ Markup das Template direkt gestalten kann.
       und `.docker/test.sh` wie bei DinkyTags.
 - [x] `composer install` und `phpcs` einmal laufen lassen, Befunde bereinigen.
 - [ ] Aufräumen veralteter Thumbnails in `media/cache/mod_dinkynews/`.
-- [ ] Lauf unter Joomla 5.x (steht im Update-Feed, ist aber ungetestet).
+- [x] Lauf unter Joomla 5.x (5.1.4 mit PHP 8.2, Frontend; Backend dort ungeprüft).
 - [ ] Optional: Sortierung und Featured-Filter als Parameter, `srcset` für
       hochauflösende Displays.
 

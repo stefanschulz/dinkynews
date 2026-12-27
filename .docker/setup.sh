@@ -83,6 +83,10 @@ foreach ([[\"images/fx-intro.jpg\",1600,1000,[200,60,60]],[\"images/fx-inline.jp
   substr(\$p,-3)===\"png\" ? imagepng(\$im,\$p) : imagejpeg(\$im,\$p,85);
 }" && chown -R www-data:www-data images'
 
+echo "==> generating edge-case images (two of them large)"
+$COMPOSE exec -T joomla php -d memory_limit=-1 < edge-images.php
+J 'chown -R www-data:www-data /var/www/html/images'
+
 echo "==> loading fixtures (categories, articles, two module instances)"
 $COMPOSE exec -T db sh -c 'mariadb -ujoomla -pjoomlapw joomla' < fixtures.sql
 

@@ -120,6 +120,10 @@ final class ThumbnailHelper
         $file = JPATH_ROOT . '/' . self::CACHE_FOLDER . '/' . $name;
 
         if (!is_file($file)) {
+            if (!$this->hasMemoryFor($size[0], $size[1], $size[2])) {
+                return $original;
+            }
+
             try {
                 Folder::create(\dirname($file));
 
@@ -142,6 +146,29 @@ final class ThumbnailHelper
             'width'  => $thumbSize[0],
             'height' => $thumbSize[1],
         ];
+    }
+
+    /**
+     * Whether GD can load and scale the image within memory_limit. Running out of memory is
+     * a fatal error no catch block sees, and it would hit every page showing the module.
+     *
+     * Measured with bundled GD: 4.1 bytes per pixel, 8.1 for PNG, which is decoded into a
+     * second buffer first.
+     */
+    private function hasMemoryFor(int $width, int $height, int $type): bool
+    {
+        $limit = ini_parse_quantity((string) \ini_get('memory_limit'));
+
+        if ($limit <= 0) {
+            return true;
+        }
+
+        $pixels = $width * $height;
+        $source = $pixels * ($type === IMAGETYPE_PNG ? 9 : 4.5);
+        $target = min($pixels, $this->maxWidth * $this->maxHeight) * 4.5;
+
+        // Not memory_get_usage(true): that includes free memory kept from the previous image.
+        return memory_get_usage() + $source + $target < $limit;
     }
 
     /**

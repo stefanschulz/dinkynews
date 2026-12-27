@@ -91,6 +91,9 @@ image is the normal case there.
 - File name = `md5(source path | source mtime | box)`. A replaced source image or a
   changed box size yields a new file without any invalidation logic, and instances
   with the same box share files. Stale files are not removed yet.
+- Before loading, the memory GD needs is estimated from the pixel count (`hasMemoryFor()`).
+  If `memory_limit` does not allow it, the original is linked. Running out of memory cannot
+  be caught in PHP.
 - WebP when GD supports it, otherwise JPEG.
 - Stored in `media/cache/mod_dinkynews/`, outside the extension's own media folder,
   so an update or reinstall never wipes it.

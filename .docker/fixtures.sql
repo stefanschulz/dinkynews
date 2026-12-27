@@ -119,7 +119,27 @@ VALUES
 (14, 0, 'EC Block Elements', 'ec-block-elements',
  '<table><tr><td>Eins</td><td>Zwei</td></tr></table><blockquote>Drei</blockquote>Vier<p>Fuenf</p>',
  '', 1, 104, @now, 0, '', @now, 0, '2025-01-14 10:00:00',
- '{}', '{}', '{}', 1, 14, '', '', 1, 0, '{}', 0, '*', '');
+ '{}', '{}', '{}', 1, 14, '', '', 1, 0, '{}', 0, '*', ''),
+
+(15, 0, 'EC Huge Image', 'ec-huge-image',
+ '<p>Testbild</p>', '', 1, 104, @now, 0, '', @now, 0, '2025-01-15 10:00:00',
+ '{"image_intro":"images/ec-huge.jpg","image_intro_alt":""}', '{}', '{}', 1, 15, '', '', 1, 0, '{}', 0, '*', ''),
+
+(16, 0, 'EC 24 Megapixels', 'ec-24-megapixels',
+ '<p>Testbild</p>', '', 1, 104, @now, 0, '', @now, 0, '2025-01-16 10:00:00',
+ '{"image_intro":"images/ec-24mp.jpg","image_intro_alt":""}', '{}', '{}', 1, 16, '', '', 1, 0, '{}', 0, '*', ''),
+
+(17, 0, 'EC EXIF Rotated', 'ec-exif-rotated',
+ '<p>Testbild</p>', '', 1, 104, @now, 0, '', @now, 0, '2025-01-17 10:00:00',
+ '{"image_intro":"images/ec-exif6.jpg","image_intro_alt":""}', '{}', '{}', 1, 17, '', '', 1, 0, '{}', 0, '*', ''),
+
+(18, 0, 'EC EXIF Rotated Small', 'ec-exif-rotated-small',
+ '<p>Testbild</p>', '', 1, 104, @now, 0, '', @now, 0, '2025-01-18 10:00:00',
+ '{"image_intro":"images/ec-exif6-small.jpg","image_intro_alt":""}', '{}', '{}', 1, 18, '', '', 1, 0, '{}', 0, '*', ''),
+
+(19, 0, 'EC Transparent PNG', 'ec-transparent-png',
+ '<p>Testbild</p>', '', 1, 104, @now, 0, '', @now, 0, '2025-01-19 10:00:00',
+ '{"image_intro":"images/ec-transparent.png","image_intro_alt":""}', '{}', '{}', 1, 19, '', '', 1, 0, '{}', 0, '*', '');
 
 INSERT IGNORE INTO jos_modules
 (id, asset_id, title, note, content, ordering, position, published, module, access, showtitle, params, client_id, language)

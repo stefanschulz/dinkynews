@@ -125,6 +125,14 @@ Separate from the table above: category 104 "Edge Cases", articles from 11 on, m
 | 12 EC Media Shortcode | `{youtube}id{/youtube}` in the intro | `Text Ende` |
 | 13 EC Style And Script | `<style>` and `<script>` in the intro | `Inhalt` |
 | 14 EC Block Elements | table cells, blockquote, bare text | `Eins Zwei Drei…` |
+| 15 EC Huge Image | 9000×6000 JPEG, too large for `memory_limit=128M` | HTTP 200, original linked |
+| 16 EC 24 Megapixels | 6000×4000 JPEG, just fits | thumbnail 500×333 |
+| 17 EC EXIF Rotated | 1600×1000 JPEG, EXIF orientation 6 | thumbnail 313×500, upright |
+| 18 EC EXIF Rotated Small | 400×250 JPEG, EXIF orientation 6 | original, 250×400 |
+| 19 EC Transparent PNG | 1000×1000 PNG with alpha channel | thumbnail 500×500, transparent |
+
+`edge-images.php` generates the images for 15 to 19. In the upright ones the red marker is
+top right for orientation 6 (stored top left).
 
 Quick check:
 

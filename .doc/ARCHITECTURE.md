@@ -82,7 +82,8 @@ route is built from `id:alias`.
 
 **Image source order:** intro image → full article image → first `<img>` in intro
 text + full text (`candidates()`). The text is read with `DOMDocument`. `src` wins;
-`data-src` counts only if `src` is empty or a `data:` placeholder. Without `access-view` (possible
+`data-src` counts only if `src` is empty or a `data:` placeholder. A local file that does not exist is
+skipped in favour of the next source; remote images count as usable. Without `access-view` (possible
 with `show_noauth`), only the intro image and the intro text are searched; the link still
 leads to the article. On empulsiv no article uses the image fields; the first inline
 image is the normal case there.

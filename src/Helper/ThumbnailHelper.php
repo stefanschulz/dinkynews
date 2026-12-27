@@ -60,10 +60,13 @@ final class ThumbnailHelper
     public function forArticle(object $article): ?array
     {
         foreach ($this->candidates($article) as [$source, $alt]) {
-            $image        = $this->thumbnail($source);
-            $image['alt'] = $alt !== '' ? $alt : (string) $article->title;
+            $image = $this->thumbnail($source);
 
-            return $image;
+            if ($image !== null) {
+                $image['alt'] = $alt !== '' ? $alt : (string) $article->title;
+
+                return $image;
+            }
         }
 
         return null;
@@ -123,17 +126,22 @@ final class ThumbnailHelper
     }
 
     /**
-     * @return array{src: string, width: int, height: int}  width/height are 0 when unknown.
+     * @return array{src: string, width: int, height: int}|null  width/height are 0 when unknown;
+     *                                                           null if the local file is missing.
      */
-    private function thumbnail(string $source): array
+    private function thumbnail(string $source): ?array
     {
         // Media-manager values carry a "#joomlaImage://..." fragment.
         $url      = HTMLHelper::cleanImageURL($source)->url;
         $original = ['src' => $url, 'width' => 0, 'height' => 0];
         $path     = $this->localPath($url);
 
+        if ($path === false) {
+            return null;
+        }
+
         if ($path === null) {
-            // Remote or unresolvable: link it as it is, never fetch it.
+            // Remote or outside the Joomla root: link it as it is, never fetch it.
             return $original;
         }
 
@@ -271,10 +279,10 @@ final class ThumbnailHelper
     }
 
     /**
-     * Absolute path of a site-local image, or null for remote URLs, missing files and
-     * anything that resolves outside the Joomla root.
+     * Absolute path of a site-local image, null for remote URLs and anything that resolves
+     * outside the Joomla root, false if the file does not exist.
      */
-    private function localPath(string $url): ?string
+    private function localPath(string $url): string|false|null
     {
         $url  = (string) preg_replace('/[?#].*$/', '', trim($url));
         $base = Uri::root(true) . '/';
@@ -290,8 +298,12 @@ final class ThumbnailHelper
             $url = $m[2];
         }
 
-        if ($base !== '/' && str_starts_with($url, $base)) {
-            $url = substr($url, \strlen($base));
+        // Joomla in a subfolder: "/images/..." may be a file of another application.
+        $outside = false;
+
+        if ($base !== '/' && str_starts_with($url, '/') && !str_starts_with($url, '//')) {
+            $outside = !str_starts_with($url, $base);
+            $url     = $outside ? $url : substr($url, \strlen($base));
         }
 
         if ($url === '' || preg_match('#^([a-z][a-z0-9+.-]*:|//)#i', $url)) {
@@ -301,7 +313,11 @@ final class ThumbnailHelper
         $path = realpath(JPATH_ROOT . '/' . ltrim(rawurldecode($url), '/'));
         $root = realpath(JPATH_ROOT);
 
-        if ($path === false || $root === false || !is_file($path) || !str_starts_with($path, $root . DIRECTORY_SEPARATOR)) {
+        if ($path === false || !is_file($path)) {
+            return $outside ? null : false;
+        }
+
+        if ($root === false || !str_starts_with($path, $root . DIRECTORY_SEPARATOR)) {
             return null;
         }
 

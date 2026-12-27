@@ -15,6 +15,7 @@
 - A module class without a leading space no longer breaks the layout.
 - Long words and cards no longer stick out of narrow columns.
 - The help text for the image size now says that the cards layout displays small images enlarged.
+- The license text is installed along with the module.
 - A module whose selected categories were all deleted now stays empty instead of showing the articles of every category.
 - Teasers no longer vanish when the cut falls behind certain characters such as emojis, and no period is left before the ellipsis.
 - Teasers no longer contain script and style code or the ids and paths inside media shortcodes such as `{youtube}…{/youtube}`.
@@ -28,7 +29,7 @@
 
 - Subcategory query uses `createQuery()` instead of the deprecated `getQuery(true)` (found while testing on Joomla 6.2.0, see `.doc/REPORT-joomla-6.2.0.md`).
 
-## [0.1.0] - unreleased
+## [0.1.0] - 2026-10-10
 
 - Initial skeleton: article query, lead-image thumbnails, teaser text, `default` (list) and `cards` layouts.
 - Release build to `.releases/` (`build-package.php`, Phing wrapper, `VERSION` + `set-version.php`).

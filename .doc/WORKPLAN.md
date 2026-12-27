@@ -1,6 +1,6 @@
 # DinkyNews — Arbeitsplan
 
-Stand: 2026-10-10
+Stand: 2026-12-27
 
 ## Ausgangslage
 
@@ -47,9 +47,9 @@ Markup das Template direkt gestalten kann.
 
 ### Modul
 
-- [ ] Unit-Tests für `TextHelper` (reines PHP), dazu `phpunit` in `composer.json`
+- [x] Unit-Tests für `TextHelper` (reines PHP), dazu `phpunit` in `composer.json`
       und `.docker/test.sh` wie bei DinkyTags.
-- [ ] `composer install` und `phpcs` einmal laufen lassen, Befunde bereinigen.
+- [x] `composer install` und `phpcs` einmal laufen lassen, Befunde bereinigen.
 - [ ] Aufräumen veralteter Thumbnails in `media/cache/mod_dinkynews/`.
 - [ ] Lauf unter Joomla 5.x (steht im Update-Feed, ist aber ungetestet).
 - [ ] Optional: Sortierung und Featured-Filter als Parameter, `srcset` für

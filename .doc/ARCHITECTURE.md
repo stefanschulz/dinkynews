@@ -2,8 +2,8 @@
 
 Primary technical reference for developers and AI agents working on this codebase.
 
-**Version**: 0.1.0
-**Last Updated**: October 2026
+**Version**: 0.1.2
+**Last Updated**: December 2026
 
 ---
 
@@ -40,6 +40,7 @@ language/{en-GB,de-DE}/           mod_dinkynews.ini + .sys.ini
 
 VERSION  set-version.php          single source of truth for the version
 build-package.php  build.xml      release build -> .releases/
+tests/Unit/                       PHPUnit tests for TextHelper (not in the package)
 .docker/                          local test stack, see .docker/README.md
 .doc/                             this file + WORKPLAN.md
 ```
@@ -164,6 +165,6 @@ Ordering is fixed to newest first.
 
 ## Verified on
 
-Joomla 6.1 / PHP 8.4 (`.docker/` stack, WebP branch) and the empulsiv test instance
-(JPEG branch, real content). Joomla 5.x is declared in the update feed but has not
-been run yet.
+- Joomla 6.1 / PHP 8.4: `.docker/` stack with all fixtures.
+- Joomla 6.2.0 / PHP 8.4: version 0.1.0, see [REPORT-joomla-6.2.0.md](REPORT-joomla-6.2.0.md).
+- Joomla 6.1 on the empulsiv test instance: version 0.1.0, server without WebP, real content.

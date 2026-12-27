@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- On multilingual sites, the link to all articles works if its menu item belongs to another language, instead of ending in an error 404.
+
 ## [0.1.3] - 2026-12-27
 
 Phone photos now appear upright, very large images no longer break the page, and teasers are free of stray code. The link to all articles also works with external URLs and menu aliases.

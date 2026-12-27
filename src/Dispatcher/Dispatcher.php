@@ -14,6 +14,7 @@ namespace TheLoom\Module\DinkyNews\Site\Dispatcher;
 use Joomla\CMS\Dispatcher\AbstractModuleDispatcher;
 use Joomla\CMS\Helper\HelperFactoryAwareInterface;
 use Joomla\CMS\Helper\HelperFactoryAwareTrait;
+use Joomla\CMS\Language\Multilanguage;
 use Joomla\CMS\Router\Route;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -62,8 +63,12 @@ class Dispatcher extends AbstractModuleDispatcher implements HelperFactoryAwareI
             $item = $menu->getItem((int) $item->getParams()->get('aliasoptions'));
         }
 
+        // Without its language, an item of another language gets the prefix of the current one: 404.
+        $language = (string) $item?->language;
+        $lang     = Multilanguage::isEnabled() && !\in_array($language, ['', '*'], true) ? '&lang=' . $language : '';
+
         return match ($item?->type) {
-            'component' => Route::_('index.php?Itemid=' . $item->id),
+            'component' => Route::_('index.php?Itemid=' . $item->id . $lang),
             'url'       => str_starts_with($item->link, 'index.php')
                 ? Route::_($item->link)
                 : htmlspecialchars($item->link, ENT_QUOTES, 'UTF-8'),

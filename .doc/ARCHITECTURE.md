@@ -107,7 +107,8 @@ image is the normal case there.
 - Stored in `media/cache/mod_dinkynews/`, outside the extension's own media folder,
   so an update or reinstall never wipes it.
 - Only files that resolve inside `JPATH_ROOT` are read. Remote URLs are linked
-  unchanged and never fetched; they get no `width`/`height`.
+  unchanged and never fetched; they get no `width`/`height`. An absolute URL is local if host,
+  port and base path match; the scheme does not matter.
 
 **Teaser is plain text.** Tags are stripped, entities decoded, whitespace collapsed,
 `<script>`/`<style>` blocks and `{shortcode …}` plugin tags removed (content plugins are

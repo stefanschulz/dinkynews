@@ -8,6 +8,7 @@
 - Transparent images no longer get a black background on servers without WebP support.
 - The first image in the article text is now found reliably, whatever the notation of the tag, and images in comments are skipped.
 - Images from the protected part of an article are no longer shown to visitors who may not read it.
+- Images of the own site get a thumbnail even if their address uses the other protocol (http or https).
 - A module whose selected categories were all deleted now stays empty instead of showing the articles of every category.
 - Teasers no longer vanish when the cut falls behind certain characters such as emojis, and no period is left before the ellipsis.
 - Teasers no longer contain script and style code or the ids and paths inside media shortcodes such as `{youtube}…{/youtube}`.

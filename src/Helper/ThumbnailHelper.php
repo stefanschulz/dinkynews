@@ -276,13 +276,22 @@ final class ThumbnailHelper
      */
     private function localPath(string $url): ?string
     {
-        $url = (string) preg_replace('/[?#].*$/', '', trim($url));
+        $url  = (string) preg_replace('/[?#].*$/', '', trim($url));
+        $base = Uri::root(true) . '/';
 
-        foreach ([Uri::root(), Uri::root(true) . '/'] as $prefix) {
-            if ($prefix !== '/' && str_starts_with($url, $prefix)) {
-                $url = substr($url, \strlen($prefix));
-                break;
+        // Own host, whatever the scheme: articles may still say http after a move to https.
+        if (preg_match('#^(?:https?:)?//([^/]+)(/.*)$#i', $url, $m)) {
+            $host = Uri::getInstance(Uri::root())->toString(['host', 'port']);
+
+            if (strcasecmp($m[1], $host) !== 0 || !str_starts_with($m[2], $base)) {
+                return null;
             }
+
+            $url = $m[2];
+        }
+
+        if ($base !== '/' && str_starts_with($url, $base)) {
+            $url = substr($url, \strlen($base));
         }
 
         if ($url === '' || preg_match('#^([a-z][a-z0-9+.-]*:|//)#i', $url)) {

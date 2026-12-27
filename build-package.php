@@ -131,7 +131,7 @@ $updateXml = <<<XML
         <type>module</type>
         <client>site</client>
         <version>{$version}</version>
-        <infourl title="DinkyNews">https://www.the-loom.de/dinkynews</infourl>
+        <infourl title="DinkyNews">https://www.the-loom.de/joomla-extensions/dinkynews</infourl>
         <downloads>
             <downloadurl type="full" format="zip">https://www.the-loom.de/extensions/dinkynews/{$archive}</downloadurl>
         </downloads>

@@ -133,7 +133,8 @@ final class ThumbnailHelper
             . ($webp ? '.webp' : '.jpg');
         $file = JPATH_ROOT . '/' . self::CACHE_FOLDER . '/' . $name;
 
-        if (!is_file($file)) {
+        // An empty file is left over from a failed write and counts as missing.
+        if (!is_file($file) || !filesize($file)) {
             if (!$this->hasMemoryFor($size[0], $size[1], $size[2])) {
                 return $original;
             }
@@ -148,8 +149,9 @@ final class ThumbnailHelper
                     Image::SCALE_INSIDE
                 );
 
-                $this->upright($image, $orientation)
-                    ->toFile($file, $webp ? IMAGETYPE_WEBP : IMAGETYPE_JPEG, ['quality' => $webp ? self::WEBP_QUALITY : self::JPEG_QUALITY]);
+                if (!$this->write($this->upright($image, $orientation), $file, $webp ? IMAGETYPE_WEBP : IMAGETYPE_JPEG)) {
+                    return $original;
+                }
             } catch (\Throwable) {
                 return $original;
             }
@@ -166,6 +168,26 @@ final class ThumbnailHelper
             'width'  => $thumbSize[0],
             'height' => $thumbSize[1],
         ];
+    }
+
+    /**
+     * Writes to a temporary file first and renames it, so an aborted write or a full disk
+     * never leaves a broken thumbnail behind, and no visitor is served a half-written one.
+     */
+    private function write(Image $image, string $file, int $type): bool
+    {
+        $temporary = $file . '.' . bin2hex(random_bytes(6)) . '.tmp';
+        $quality   = $type === IMAGETYPE_WEBP ? self::WEBP_QUALITY : self::JPEG_QUALITY;
+
+        try {
+            return @$image->toFile($temporary, $type, ['quality' => $quality])
+                && filesize($temporary)
+                && @rename($temporary, $file);
+        } finally {
+            if (is_file($temporary)) {
+                @unlink($temporary);
+            }
+        }
     }
 
     /**

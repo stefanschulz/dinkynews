@@ -92,6 +92,8 @@ image is the normal case there.
   when the thumbnails themselves change. A replaced source image or a
   changed box size yields a new file without any invalidation logic, and instances
   with the same box share files. Stale files are not removed yet.
+- Written to a temporary file in the same folder and renamed when complete. A failed write
+  leaves no target file, and an empty one is made anew.
 - The EXIF orientation of JPEGs is applied (rotation and mirroring), because GD ignores it and
   drops it on saving. Originals linked directly get the width and height browsers show.
 - Before loading, the memory GD needs is estimated from the pixel count (`hasMemoryFor()`).

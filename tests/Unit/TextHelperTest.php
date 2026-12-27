@@ -53,4 +53,46 @@ final class TextHelperTest extends TestCase
     {
         self::assertSame('Donaudampf…', TextHelper::excerpt('Donaudampfschifffahrt', 10));
     }
+
+    /**
+     * Characters whose last byte is one of the bytes of "–" or "—" (E2 80 93 94).
+     *
+     * @return array<string, array{0: string}>
+     */
+    public static function multibyteCases(): array
+    {
+        return array_map(
+            static fn (string $char): array => [$char],
+            ['Ó' => 'Ó', 'œ' => 'œ', 'Ā' => 'Ā', 'р' => 'р', 'Г' => 'Г', '😀' => '😀', '🎓' => '🎓', 'ß' => 'ß']
+        );
+    }
+
+    #[DataProvider('multibyteCases')]
+    public function testCutKeepsMultibyteCharactersIntact(string $char): void
+    {
+        $teaser = TextHelper::excerpt('<p>Alles bestanden ' . $char . ' und noch mehr Text dahinter</p>', 18);
+
+        self::assertTrue(mb_check_encoding($teaser, 'UTF-8'));
+        self::assertSame('Alles bestanden ' . $char . '…', $teaser);
+    }
+
+    /**
+     * @return array<string, array{0: string}>
+     */
+    public static function trailingPunctuationCases(): array
+    {
+        return [
+            'en dash' => ['Satz – und mehr'],
+            'em dash' => ['Satz — und mehr'],
+            'hyphen'  => ['Satz - und mehr'],
+            'comma'   => ['Satz, und mehr'],
+            'period'  => ['Satz. Und mehr'],
+        ];
+    }
+
+    #[DataProvider('trailingPunctuationCases')]
+    public function testPunctuationBeforeTheEllipsisIsDropped(string $text): void
+    {
+        self::assertSame('Satz…', TextHelper::excerpt($text, 7));
+    }
 }

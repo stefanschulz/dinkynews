@@ -43,6 +43,7 @@ final class TextHelper
         $lastSpace = mb_strrpos($cut, ' ');
         $cut       = $lastSpace ? mb_substr($cut, 0, $lastSpace) : mb_substr($cut, 0, $length);
 
-        return rtrim($cut, " \t,;:-–—") . '…';
+        // Not rtrim(): it works on bytes and would cut a multibyte character in half.
+        return (preg_replace('/[\s,;:.\-–—]+$/u', '', $cut) ?? $cut) . '…';
     }
 }

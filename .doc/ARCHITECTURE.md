@@ -97,7 +97,8 @@ image is the normal case there.
 
 **Teaser is plain text.** Tags are stripped, entities decoded, whitespace collapsed,
 `{shortcode …}` plugin tags removed (content plugins are not run for a teaser), cut
-at the last space within the limit and suffixed with `…`. The layout escapes it.
+at the last space within the limit, freed from trailing punctuation and suffixed with
+`…`. The layout escapes it, substituting broken characters instead of dropping the text.
 
 **Two layouts, one markup.** `default` and `cards` differ only in the modifier class
 (`dinkynews--list` / `dinkynews--cards`). `_items.php` starts with an underscore, so

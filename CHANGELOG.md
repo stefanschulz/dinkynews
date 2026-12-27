@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Teasers no longer vanish when the cut falls behind certain characters such as emojis, and no period is left before the ellipsis.
+
 ## [0.1.2] - 2026-11-07
 
 - Add GitHub Actions CI checks and automated GitHub releases.

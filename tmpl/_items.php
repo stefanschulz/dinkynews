@@ -38,7 +38,7 @@ if ($params->get('load_css', 1) && $app instanceof CMSWebApplicationInterface) {
     $app->getDocument()->getWebAssetManager()->registerAndUseStyle('mod_dinkynews', 'mod_dinkynews/dinkynews.css');
 }
 
-$esc      = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+$esc      = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $classSfx = $esc((string) $params->get('moduleclass_sfx', ''));
 ?>
 <div class="dinkynews dinkynews--<?php echo $variant; ?><?php echo $classSfx; ?>">

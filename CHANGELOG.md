@@ -14,6 +14,7 @@
 - "Read more" links are announced with the text that is visible, so voice control finds them.
 - A module class without a leading space no longer breaks the layout.
 - Long words and cards no longer stick out of narrow columns.
+- The help text for the image size now says that the cards layout displays small images enlarged.
 - A module whose selected categories were all deleted now stays empty instead of showing the articles of every category.
 - Teasers no longer vanish when the cut falls behind certain characters such as emojis, and no period is left before the ellipsis.
 - Teasers no longer contain script and style code or the ids and paths inside media shortcodes such as `{youtube}…{/youtube}`.

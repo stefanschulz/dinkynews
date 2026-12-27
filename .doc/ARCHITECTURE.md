@@ -132,7 +132,9 @@ fonts, no `!important`. A template can restyle it with plain selectors or switch
 off per instance (`load_css`).
 
 **"More" link is a menu item.** Stored as an Itemid and routed, so it survives alias
-changes; the text is a separate parameter.
+changes; the text is a separate parameter. `Dispatcher::menuItemUrl()` loads the item: URL
+items use their own address, aliases are resolved, and items without a target (deleted,
+unpublished, separator, heading) give no link.
 
 ---
 

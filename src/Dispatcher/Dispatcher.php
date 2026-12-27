@@ -40,12 +40,34 @@ class Dispatcher extends AbstractModuleDispatcher implements HelperFactoryAwareI
 
         // Resolved here rather than in the layouts so both of them (and any template
         // override) get the same ready-to-print values.
-        $moreItemId           = (int) $params->get('more_link', 0);
-        $data['moreUrl']      = $moreItemId ? Route::_('index.php?Itemid=' . $moreItemId) : '';
+        $data['moreUrl']      = $this->menuItemUrl((int) $params->get('more_link', 0));
         $data['moreText']     = trim((string) $params->get('more_text', ''));
         $data['readmoreText'] = trim((string) $params->get('readmore_text', ''));
         $data['headingTag']   = 'h' . min(5, max(2, (int) $params->get('heading_level', 3)));
 
         return $data;
+    }
+
+    /**
+     * Ready-to-print address of a menu item, empty if it leads nowhere: deleted, unpublished,
+     * a separator or a heading.
+     */
+    private function menuItemUrl(int $id): string
+    {
+        $menu = $this->getApplication()->getMenu();
+        $item = $menu->getItem($id);
+
+        // An alias may point to another alias; the limit stops one that points to itself.
+        for ($i = 0; $i < 5 && $item?->type === 'alias'; $i++) {
+            $item = $menu->getItem((int) $item->getParams()->get('aliasoptions'));
+        }
+
+        return match ($item?->type) {
+            'component' => Route::_('index.php?Itemid=' . $item->id),
+            'url'       => str_starts_with($item->link, 'index.php')
+                ? Route::_($item->link)
+                : htmlspecialchars($item->link, ENT_QUOTES, 'UTF-8'),
+            default     => '',
+        };
     }
 }

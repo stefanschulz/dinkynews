@@ -10,6 +10,7 @@
 - Images from the protected part of an article are no longer shown to visitors who may not read it.
 - Images of the own site get a thumbnail even if their address uses the other protocol (http or https).
 - If an image file is missing, the next image of the article is used, or none, instead of a broken one.
+- The link to all articles works with external URLs and menu aliases, and is left out if the menu item leads nowhere (deleted, unpublished, separator, heading).
 - A module whose selected categories were all deleted now stays empty instead of showing the articles of every category.
 - Teasers no longer vanish when the cut falls behind certain characters such as emojis, and no period is left before the ellipsis.
 - Teasers no longer contain script and style code or the ids and paths inside media shortcodes such as `{youtube}…{/youtube}`.

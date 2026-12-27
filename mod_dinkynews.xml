@@ -131,6 +131,7 @@
                        type="menuitem"
                        label="MOD_DINKYNEWS_PARAM_MORE_LINK_LABEL"
                        description="MOD_DINKYNEWS_PARAM_MORE_LINK_DESC"
+                       disable="separator,heading"
                        filter="integer">
                     <option value="">JNONE</option>
                 </field>

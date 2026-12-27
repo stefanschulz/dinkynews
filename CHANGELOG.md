@@ -6,6 +6,13 @@
 
 Phone photos now appear upright, very large images no longer break the page, and teasers are free of stray code. The link to all articles also works with external URLs and menu aliases.
 
+### Changed
+
+- The help text for the image size now says that the cards layout displays small images enlarged.
+- The license text is installed along with the module.
+
+### Fixed
+
 - Images too large for the server's memory limit are linked as they are instead of breaking the whole page with an error 500.
 - Photos taken in portrait mode are upright in thumbnails, and small ones get the right width and height. Existing thumbnails are created anew.
 - An aborted write no longer leaves a broken thumbnail behind, and empty thumbnail files are replaced.
@@ -18,8 +25,6 @@ Phone photos now appear upright, very large images no longer break the page, and
 - "Read more" links are announced with the text that is visible, so voice control finds them.
 - A module class without a leading space no longer breaks the layout.
 - Long words and cards no longer stick out of narrow columns.
-- The help text for the image size now says that the cards layout displays small images enlarged.
-- The license text is installed along with the module.
 - A module whose selected categories were all deleted now stays empty instead of showing the articles of every category.
 - Teasers no longer vanish when the cut falls behind certain characters such as emojis, and no period is left before the ellipsis.
 - Teasers no longer contain script and style code or the ids and paths inside media shortcodes such as `{youtube}…{/youtube}`.
